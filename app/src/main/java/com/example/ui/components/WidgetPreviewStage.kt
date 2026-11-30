@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -141,9 +143,9 @@ fun WidgetPreviewStage(
                 label = "widget_size_shape_preview_transition"
             ) { (targetSize, targetShape) ->
                 val baseBoxHeight = when (targetSize) {
-                    WidgetSize.SMALL -> 192.dp
+                    WidgetSize.SMALL -> 174.dp
                     WidgetSize.MEDIUM -> 164.dp
-                    WidgetSize.LARGE -> 238.dp
+                    WidgetSize.LARGE -> 240.dp
                 }
                 val resolvedBoxHeight = if (maxCardHeight != null) {
                     minOf(baseBoxHeight, maxCardHeight)
@@ -252,12 +254,14 @@ private fun LiveWidgetCard(
         M3ExpressiveComposeShape(widgetShape, size)
     }
 
+    val mediumHeight = minOf(158.dp, maxHeight)
     val cardModifier = when (size) {
-        WidgetSize.SMALL -> Modifier.size(minOf(186.dp, maxHeight))
+        WidgetSize.SMALL -> Modifier.size(minOf(168.dp, maxHeight))
         WidgetSize.MEDIUM -> Modifier
+            .widthIn(max = mediumHeight * 2.0f)
             .fillMaxWidth()
-            .height(minOf(158.dp, maxHeight))
-        WidgetSize.LARGE -> Modifier.size(minOf(232.dp, maxHeight))
+            .aspectRatio(2.0f)
+        WidgetSize.LARGE -> Modifier.size(minOf(234.dp, maxHeight))
     }
 
     Surface(

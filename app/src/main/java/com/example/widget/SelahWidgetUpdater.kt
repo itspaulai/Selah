@@ -5,11 +5,15 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.math.roundToInt
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -77,6 +81,29 @@ object SelahWidgetUpdater {
         }
     }
 
+    suspend fun updateWidgetWithOptions(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        options: Bundle?,
+        defaultSize: WidgetSize
+    ) {
+        val appContext = context.applicationContext
+        BibleCorpus.ensureLoaded(appContext)
+        val repo = SelahPreferencesRepository(appContext)
+        val prefs = repo.getSnapshot()
+        val dailyVerse = BibleCorpus.getDailyVerse()
+        val resolvedOptions = options ?: appWidgetManager.getAppWidgetOptions(appWidgetId)
+        val views = buildResponsiveRemoteViews(
+            context = appContext,
+            verse = dailyVerse,
+            prefs = prefs,
+            options = resolvedOptions,
+            fallbackSize = defaultSize
+        )
+        appWidgetManager.updateAppWidget(appWidgetId, views)
+    }
+
     private fun updateProvider(
         context: Context,
         manager: AppWidgetManager,
@@ -116,88 +143,109 @@ object SelahWidgetUpdater {
         options: Bundle?,
         fallbackSize: WidgetSize
     ): RemoteViews {
-        val optWidthDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
-        val optHeightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+        val minW = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+        val maxW = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
+        val minH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+        val maxH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val sizeMap = LinkedHashMap<SizeF, RemoteViews>()
-
             val reportedSizes = options?.let {
                 BundleCompat.getParcelableArrayList(
                     it,
                     AppWidgetManager.OPTION_APPWIDGET_SIZES,
                     SizeF::class.java
                 )
-            }?.filter { it.width >= 80f && it.height >= 80f }.orEmpty()
+            }
+                ?.filter { it.width >= 80f && it.height >= 80f }
+                ?.distinctBy { it.width.roundToInt() to it.height.roundToInt() }
+                .orEmpty()
 
-            if (reportedSizes.isNotEmpty()) {
-                for (reported in reportedSizes.take(3)) {
-                    val category = classifySize(reported.width, reported.height, fallbackSize)
-                    sizeMap[reported] = buildSingleSizeViews(
+            when {
+                reportedSizes.size == 1 -> {
+                    val exact = reportedSizes.first()
+                    val category = classifySize(exact.width, exact.height, fallbackSize)
+                    buildSingleSizeViews(
                         context = context,
                         verse = verse,
                         prefs = prefs,
                         size = category,
-                        widthDp = reported.width,
-                        heightDp = reported.height
+                        widthDp = exact.width,
+                        heightDp = exact.height
                     )
                 }
-                if (sizeMap.keys.none { classifySize(it.width, it.height, fallbackSize) == WidgetSize.MEDIUM }) {
-                    val medSize = SizeF(260f, 140f)
-                    sizeMap[medSize] = buildSingleSizeViews(
+
+                reportedSizes.size > 1 -> {
+                    val sizeMap = LinkedHashMap<SizeF, RemoteViews>()
+                    for (reported in reportedSizes.take(4)) {
+                        val category = classifySize(reported.width, reported.height, fallbackSize)
+                        sizeMap[reported] = buildSingleSizeViews(
+                            context = context,
+                            verse = verse,
+                            prefs = prefs,
+                            size = category,
+                            widthDp = reported.width,
+                            heightDp = reported.height
+                        )
+                    }
+                    RemoteViews(sizeMap)
+                }
+
+                minW >= 80 && (maxH >= 80 || minH >= 80) -> {
+                    // Android contract: portrait is (MIN_WIDTH, MAX_HEIGHT), landscape is (MAX_WIDTH, MIN_HEIGHT).
+                    val portraitW = minW.toFloat()
+                    val portraitH = (if (maxH >= 80) maxH else minH).toFloat()
+                    val landscapeW = (if (maxW >= 80) maxW else minW).toFloat()
+                    val landscapeH = (if (minH >= 80) minH else maxH).toFloat()
+
+                    val portraitCategory = classifySize(portraitW, portraitH, fallbackSize)
+                    val portraitViews = buildSingleSizeViews(
                         context = context,
                         verse = verse,
                         prefs = prefs,
-                        size = WidgetSize.MEDIUM,
-                        widthDp = medSize.width,
-                        heightDp = medSize.height
+                        size = portraitCategory,
+                        widthDp = portraitW,
+                        heightDp = portraitH
                     )
+
+                    if (abs(landscapeW - portraitW) > 16f || abs(landscapeH - portraitH) > 16f) {
+                        val landscapeCategory = classifySize(landscapeW, landscapeH, fallbackSize)
+                        val landscapeViews = buildSingleSizeViews(
+                            context = context,
+                            verse = verse,
+                            prefs = prefs,
+                            size = landscapeCategory,
+                            widthDp = landscapeW,
+                            heightDp = landscapeH
+                        )
+                        val sizeMap = LinkedHashMap<SizeF, RemoteViews>()
+                        sizeMap[SizeF(portraitW, portraitH)] = portraitViews
+                        sizeMap[SizeF(landscapeW, landscapeH)] = landscapeViews
+                        RemoteViews(sizeMap)
+                    } else {
+                        portraitViews
+                    }
                 }
-            } else if (optWidthDp >= 80 && optHeightDp >= 80) {
-                val exactSize = SizeF(optWidthDp.toFloat(), optHeightDp.toFloat())
-                val category = classifySize(exactSize.width, exactSize.height, fallbackSize)
-                sizeMap[exactSize] = buildSingleSizeViews(
-                    context = context,
-                    verse = verse,
-                    prefs = prefs,
-                    size = category,
-                    widthDp = exactSize.width,
-                    heightDp = exactSize.height
-                )
-                if (category != WidgetSize.MEDIUM) {
-                    val medSize = SizeF(260f, 140f)
-                    sizeMap[medSize] = buildSingleSizeViews(
+
+                else -> {
+                    // Initial layout before launcher reports host bounds; onAppWidgetOptionsChanged
+                    // immediately refreshes with exact dimensions once placed.
+                    buildSingleSizeViews(
                         context = context,
                         verse = verse,
                         prefs = prefs,
-                        size = WidgetSize.MEDIUM,
-                        widthDp = medSize.width,
-                        heightDp = medSize.height
-                    )
-                }
-            } else {
-                val defaults = listOf(
-                    SizeF(140f, 140f) to WidgetSize.SMALL,
-                    SizeF(270f, 140f) to WidgetSize.MEDIUM,
-                    SizeF(250f, 250f) to WidgetSize.LARGE
-                )
-                for ((sizeF, category) in defaults) {
-                    sizeMap[sizeF] = buildSingleSizeViews(
-                        context = context,
-                        verse = verse,
-                        prefs = prefs,
-                        size = category,
-                        widthDp = sizeF.width,
-                        heightDp = sizeF.height
+                        size = fallbackSize,
+                        widthDp = defaultWidthDp(fallbackSize),
+                        heightDp = defaultHeightDp(fallbackSize)
                     )
                 }
             }
-
-            RemoteViews(sizeMap)
         } else {
-            val resolvedSize = resolveLegacySize(options, fallbackSize)
-            val w = if (optWidthDp > 0) optWidthDp.toFloat() else defaultWidthDp(resolvedSize)
-            val h = if (optHeightDp > 0) optHeightDp.toFloat() else defaultHeightDp(resolvedSize)
+            val isLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val rawW = if (isLandscape && maxW >= 80) maxW else minW
+            val rawH = if (isLandscape && minH >= 80) minH else if (maxH >= 80) maxH else minH
+            val w = if (rawW >= 80) rawW.toFloat() else defaultWidthDp(fallbackSize)
+            val h = if (rawH >= 80) rawH.toFloat() else defaultHeightDp(fallbackSize)
+            val resolvedSize = classifySize(w, h, fallbackSize)
             buildSingleSizeViews(context, verse, prefs, resolvedSize, w, h)
         }
     }
@@ -205,31 +253,23 @@ object SelahWidgetUpdater {
     private fun classifySize(widthDp: Float, heightDp: Float, fallback: WidgetSize): WidgetSize {
         if (widthDp <= 0f || heightDp <= 0f) return fallback
         return when {
-            widthDp < 205f && heightDp < 205f -> WidgetSize.SMALL
-            widthDp >= 205f && heightDp < 195f -> WidgetSize.MEDIUM
-            widthDp >= 205f && heightDp >= 195f -> WidgetSize.LARGE
-            else -> fallback
+            widthDp > heightDp * 1.28f -> WidgetSize.MEDIUM
+            min(widthDp, heightDp) >= 205f -> WidgetSize.LARGE
+            widthDp < 205f && heightDp < 225f -> WidgetSize.SMALL
+            else -> WidgetSize.LARGE
         }
     }
 
     private fun defaultWidthDp(size: WidgetSize): Float = when (size) {
-        WidgetSize.SMALL -> 148f
-        WidgetSize.MEDIUM -> 285f
-        WidgetSize.LARGE -> 265f
+        WidgetSize.SMALL -> 168f
+        WidgetSize.MEDIUM -> 336f
+        WidgetSize.LARGE -> 336f
     }
 
     private fun defaultHeightDp(size: WidgetSize): Float = when (size) {
-        WidgetSize.SMALL -> 148f
-        WidgetSize.MEDIUM -> 148f
-        WidgetSize.LARGE -> 265f
-    }
-
-    private fun resolveLegacySize(options: Bundle?, fallback: WidgetSize): WidgetSize {
-        if (options == null) return fallback
-        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-        if (minWidth == 0 && minHeight == 0) return fallback
-        return classifySize(minWidth.toFloat(), minHeight.toFloat(), fallback)
+        WidgetSize.SMALL -> 168f
+        WidgetSize.MEDIUM -> 168f
+        WidgetSize.LARGE -> 336f
     }
 
     private fun buildSingleSizeViews(

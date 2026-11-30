@@ -419,4 +419,140 @@ class ExampleRobolectricTest {
             marginViolations.isEmpty()
         )
     }
+
+    @Test
+    fun `large widget scales responsively with Studio parity and balanced vertical placement`() {
+        val density = 3f
+        val shortVerse = BibleCorpus.verses.first { it.book == "Psalm" && it.chapter == 23 && it.verseRange == "1" }
+        val mediumVerse = BibleCorpus.verses.first {
+            val len = it.textFor(BibleTranslation.WEB).length
+            len in 95..135 && it.textFor(BibleTranslation.WEB).startsWith("The ")
+        }
+        val longVerse = BibleCorpus.verses.maxBy { it.textFor(BibleTranslation.WEB).length }
+        val sampleVerses = listOf(shortVerse, mediumVerse, longVerse)
+
+        val testShapes = listOf(
+            WidgetShape.CIRCLE,
+            WidgetShape.COOKIE_12,
+            WidgetShape.SQUARE,
+            WidgetShape.ARCH,
+            WidgetShape.TRIANGLE,
+            WidgetShape.DIAMOND,
+            WidgetShape.OVAL,
+            WidgetShape.FLOWER
+        )
+
+        val issues = mutableListOf<String>()
+        for (shape in testShapes) {
+            for (verse in sampleVerses) {
+                val text = verse.textFor(BibleTranslation.WEB)
+                val ref = verse.reference
+
+                // 1. Scale-invariant parity: Studio Large (234dp) vs Home Screen Large (351dp = 1.5x)
+                val studio = WidgetTextFitter.fitText(
+                    verseText = text,
+                    referenceText = ref,
+                    widthPx = 234f * density,
+                    heightPx = 234f * density,
+                    density = density,
+                    shape = shape,
+                    size = WidgetSize.LARGE,
+                    textScale = WidgetTextScale.COMFORTABLE
+                ) { s, px -> s.length * px * 0.49f }
+
+                val home = WidgetTextFitter.fitText(
+                    verseText = text,
+                    referenceText = ref,
+                    widthPx = 351f * density,
+                    heightPx = 351f * density,
+                    density = density,
+                    shape = shape,
+                    size = WidgetSize.LARGE,
+                    textScale = WidgetTextScale.COMFORTABLE
+                ) { s, px -> s.length * px * 0.49f }
+
+                if (studio.lines != home.lines) {
+                    issues.add("Parity line-break mismatch for $shape (${verse.id}): studio=${studio.lines} vs home=${home.lines}")
+                }
+                val verseRatio = home.verseFontSizeDp / studio.verseFontSizeDp
+                if (verseRatio !in 1.47f..1.53f) {
+                    issues.add("Parity verse scale ratio for $shape (${verse.id}): ${"%.3f".format(verseRatio)} (expected ~1.50)")
+                }
+                val refRatio = home.referenceFontSizeDp / studio.referenceFontSizeDp
+                if (refRatio !in 1.47f..1.53f) {
+                    issues.add("Parity ref scale ratio for $shape (${verse.id}): ${"%.3f".format(refRatio)} (expected ~1.50)")
+                }
+
+                // 2. Responsive growth on Large 351dp: short verse should grow well beyond legacy 28dp cap
+                if (verse === shortVerse && shape in setOf(WidgetShape.SQUARE, WidgetShape.CIRCLE, WidgetShape.COOKIE_12, WidgetShape.ARCH)) {
+                    if (home.verseFontSizeDp < 32f) {
+                        issues.add("Short verse too small on 351dp Large $shape: ${"%.2f".format(home.verseFontSizeDp)}dp")
+                    }
+                }
+
+                // 3. No stranded top placement or excessive bottom gap on Large widgets
+                if (shape == WidgetShape.SQUARE) {
+                    val lineH = home.verseFontSizeDp * density * home.lineHeightMultiplier
+                    val topY = home.fittedLines.first().topY
+                    val botY = home.fittedLines.last().topY + lineH
+                    val availTop = home.topPaddingPx
+                    val availBot = 351f * density - home.verseBottomPaddingPx
+                    val availSpan = (availBot - availTop).coerceAtLeast(1f)
+                    val topGap = (topY - availTop).coerceAtLeast(0f)
+                    val botGap = (availBot - botY).coerceAtLeast(0f)
+                    val asymmetry = kotlin.math.abs(botGap - topGap) / availSpan
+                    if (asymmetry > 0.12f) {
+                        issues.add(
+                            "Unbalanced SQUARE placement on 351dp (${verse.id}): topGap=${"%.1f".format(topGap)}, botGap=${"%.1f".format(botGap)}, asym=${"%.2f".format(asymmetry)}"
+                        )
+                    }
+                } else if (shape in setOf(WidgetShape.CIRCLE, WidgetShape.COOKIE_12)) {
+                    val hPx = 351f * density
+                    val lineH = home.verseFontSizeDp * density * home.lineHeightMultiplier
+                    val topY = home.fittedLines.first().topY
+                    val botY = home.fittedLines.last().topY + lineH
+                    val availBot = hPx - home.verseBottomPaddingPx
+                    val blockCenterRatio = ((topY + botY) / 2f) / hPx
+                    val botGapRatio = (availBot - botY).coerceAtLeast(0f) / hPx
+                    if (blockCenterRatio !in 0.36f..0.54f) {
+                        issues.add(
+                            "Off-center circular placement on 351dp $shape (${verse.id}): centerRatio=${"%.3f".format(blockCenterRatio)}"
+                        )
+                    }
+                    if (verse !== shortVerse && botGapRatio > 0.22f) {
+                        issues.add(
+                            "Excess bottom gap on 351dp $shape (${verse.id}): botGapRatio=${"%.3f".format(botGapRatio)}"
+                        )
+                    }
+                }
+            }
+        }
+
+        // 4. Verify tall 4x4 portrait cell (typical Pixel/Samsung 336x396dp) stays generous and balanced
+        for (shape in listOf(WidgetShape.SQUARE, WidgetShape.COOKIE_12, WidgetShape.CIRCLE, WidgetShape.ARCH)) {
+            val fittedTall = WidgetTextFitter.fitText(
+                verseText = mediumVerse.textFor(BibleTranslation.WEB),
+                referenceText = mediumVerse.reference,
+                widthPx = 336f * density,
+                heightPx = 396f * density,
+                density = density,
+                shape = shape,
+                size = WidgetSize.LARGE,
+                textScale = WidgetTextScale.COMFORTABLE
+            ) { s, px -> s.length * px * 0.49f }
+            assertEquals(
+                "Tall 4x4 $shape must keep every word",
+                mediumVerse.textFor(BibleTranslation.WEB).trim().replace(Regex("\\s+"), " "),
+                fittedTall.lines.joinToString(" ")
+            )
+            if (fittedTall.verseFontSizeDp < 24f) {
+                issues.add("Medium verse too small on tall 336x396dp $shape: ${"%.2f".format(fittedTall.verseFontSizeDp)}dp")
+            }
+        }
+
+        assertTrue(
+            "Widget Studio / Home Screen parity & responsiveness issues (${issues.size}):\n${issues.joinToString("\n")}",
+            issues.isEmpty()
+        )
+    }
 }

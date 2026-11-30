@@ -4,6 +4,7 @@ import com.example.model.WidgetShape
 import com.example.model.WidgetSize
 import com.example.model.WidgetTextScale
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -48,12 +49,18 @@ object WidgetTextFitter {
 
     /**
      * Fits the entire verse + reference strictly inside the exact geometry of any of the 29
-     * Material Design 3 Expressive shapes with zero word truncation and guaranteed readability.
+     * Material Design 3 Expressive shapes with zero word truncation, proportional scale
+     * invariance between Widget Studio and Home Screen, and optimal multi-startY centering.
      *
-     * Uses exact scanline ray intersection against [M3ShapeGeometry.ShapeContour] so tapered,
-     * tilted, asymmetric, or concave shapes (Triangle, Arrow, Diamond, Fan, Slanted, Oval, Pill,
-     * Semicircle, Bun, Flower, Burst, Ghost-ish, Cookies, Clovers) wrap each line to the true
-     * interior width and horizontal center at that vertical position.
+     * Key properties:
+     * 1. All typography bounds, insets, and gaps scale proportionally to the actual rendered
+     *    widget box so Widget Studio previews and larger Home Screen widgets share identical
+     *    visual fill, line breaks, and proportions.
+     * 2. Multi-startY search prevents short leading words ("The", "In", "Be") from getting
+     *    trapped in narrow top apices (Circle, Cookie, Triangle, Diamond, Flower, Oval, Pill),
+     *    unlocking much larger, balanced typography with zero excess bottom whitespace.
+     * 3. Final optical centering places the fitted text block at the interior area centroid
+     *    of the shape so it can never fall back to a top-pinned layout.
      */
     fun fitText(
         verseText: String,
@@ -68,11 +75,13 @@ object WidgetTextFitter {
         lineHeightRatio: Float = DEFAULT_LINE_HEIGHT_RATIO,
         measureWidthPx: (text: String, fontSizePx: Float) -> Float
     ): FittedWidgetText {
+        val safeDensity = density.coerceAtLeast(0.5f)
         val words = verseText.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val isCurved = shape.supportsCurvedReference && size != WidgetSize.MEDIUM
+        val isWide = widthPx > heightPx * 1.28f
+        val isCurved = shape.supportsCurvedReference && !isWide
         val leftAligned = shape == WidgetShape.SQUARE
         val rimOuterFraction = shape.curvedArcOuterRadiusFraction
-        val minArcOuterFraction = (rimOuterFraction - 0.037f).coerceAtLeast(0.32f)
+        val minArcOuterFraction = (rimOuterFraction - 0.048f).coerceAtLeast(0.355f)
 
         if (words.isEmpty() || widthPx <= 0f || heightPx <= 0f) {
             return FittedWidgetText(
@@ -80,85 +89,78 @@ object WidgetTextFitter {
                 verseFontSizeDp = 13f,
                 referenceFontSizeDp = 11f,
                 lineHeightMultiplier = lineHeightRatio,
-                topPaddingPx = 12f * density,
-                referenceBottomPaddingPx = 12f * density,
-                verseBottomPaddingPx = 28f * density,
+                topPaddingPx = 12f * safeDensity,
+                referenceBottomPaddingPx = 12f * safeDensity,
+                verseBottomPaddingPx = 28f * safeDensity,
                 isCurvedReference = isCurved,
                 referenceArcOuterRadiusFraction = rimOuterFraction,
-                referenceLeftX = 12f * density,
+                referenceLeftX = 12f * safeDensity,
                 referenceCenterX = widthPx / 2f,
-                referenceTopY = (heightPx - 24f * density).coerceAtLeast(0f),
-                referenceBottomY = (heightPx - 12f * density).coerceAtLeast(0f),
+                referenceTopY = (heightPx - 24f * safeDensity).coerceAtLeast(0f),
+                referenceBottomY = (heightPx - 12f * safeDensity).coerceAtLeast(0f),
                 leftAligned = leftAligned
             )
         }
 
         val contour = M3ShapeGeometry.buildContour(shape, widthPx, heightPx, size)
         val diameter = min(widthPx, heightPx)
+        val diameterDp = diameter / safeDensity
         val cx = widthPx / 2f
         val cy = heightPx / 2f
 
-        // Shape-matched clean interior margin so glyphs never touch silhouette curves or corners
+        // Proportional interior margins so Widget Studio and Home Screen share identical breathing room
         val hInsetPx = if (shape == WidgetShape.SQUARE) {
-            when (size) {
-                WidgetSize.SMALL -> 11f * density
-                WidgetSize.MEDIUM -> 16f * density
-                WidgetSize.LARGE -> 20f * density
-            }
+            (diameter * if (isWide) 0.088f else 0.068f).coerceAtLeast(8f * safeDensity)
         } else {
-            (diameter * 0.036f).coerceIn(5.5f * density, 13f * density)
+            (diameter * 0.036f).coerceAtLeast(4.5f * safeDensity)
         }
         val vInsetPx = if (shape == WidgetShape.SQUARE) {
-            when (size) {
-                WidgetSize.SMALL -> 11f * density
-                WidgetSize.MEDIUM -> 14f * density
-                WidgetSize.LARGE -> 18f * density
-            }
+            (diameter * 0.066f).coerceAtLeast(8f * safeDensity)
         } else {
-            (diameter * 0.038f).coerceIn(5.5f * density, 13f * density)
+            (diameter * 0.038f).coerceAtLeast(4.5f * safeDensity)
         }
 
         val shapeTopY = (contour.minY + vInsetPx).coerceIn(0f, heightPx * 0.45f)
         val shapeBottomY = (contour.maxY - vInsetPx).coerceIn(heightPx * 0.55f, heightPx)
 
-        val baseMaxDp = when (size) {
-            WidgetSize.SMALL -> if (isCurved) 21.5f else 20.0f
-            WidgetSize.MEDIUM -> 22.0f
-            WidgetSize.LARGE -> if (isCurved) 29.5f else 28.0f
+        // Proportional typography ceilings so large 4x4 widgets fill generously without tiny text
+        val baseMaxFraction = when {
+            isWide -> 0.165f
+            isCurved -> 0.148f
+            else -> 0.144f
         }
-        val maxDp = (baseMaxDp * textScale.multiplier).coerceAtLeast(11.5f)
+        val maxDp = (diameterDp * baseMaxFraction * textScale.multiplier).coerceAtLeast(11.5f)
 
-        val refMinDp = when (size) {
-            WidgetSize.SMALL -> 10.2f
-            WidgetSize.MEDIUM -> 11.5f
-            WidgetSize.LARGE -> 12.5f
-        }
-        val refMaxDp = when (size) {
-            WidgetSize.SMALL -> 12.5f
-            WidgetSize.MEDIUM -> 13.5f
-            WidgetSize.LARGE -> 15.0f
-        } * textScale.multiplier
+        // Reference scales proportionally on medium/large widgets with legibility floors on compact 2x2 cells
+        val refMaxDp = max(
+            diameterDp * if (isWide) 0.090f else 0.066f,
+            if (isWide) 13.5f else 12.0f
+        ) * textScale.multiplier
+        val refMinDp = min(
+            max(
+                diameterDp * if (isWide) 0.072f else 0.048f,
+                if (isWide) 11.5f else 9.6f
+            ),
+            refMaxDp
+        )
+        val minReadableRefDp = min(
+            max(
+                diameterDp * if (isWide) 0.060f else 0.042f,
+                if (isWide) 9.8f else 8.2f
+            ),
+            refMaxDp
+        )
 
-        val minReadableRefDp = when (size) {
-            WidgetSize.SMALL -> 8.2f
-            WidgetSize.MEDIUM -> 10.0f
-            WidgetSize.LARGE -> 11.0f
-        }
-
-        fun tryLayout(
-            fontSizeDp: Float,
-            customStartY: Float? = null
-        ): LayoutAttempt? {
-            val fontSizePx = fontSizeDp * density
-            val lineHeightPx = fontSizePx * lineHeightRatio
-            var refDp = if (size == WidgetSize.SMALL && !isCurved) {
-                (fontSizeDp * 0.92f).coerceIn(8.4f, refMaxDp)
+        fun computeRefMetrics(fontSizeDp: Float): RefMetrics {
+            val fontSizePx = fontSizeDp * safeDensity
+            var refDp = if (!isCurved && !isWide && diameterDp < 185f) {
+                (fontSizeDp * 0.88f).coerceIn(min(8.4f, refMaxDp), refMaxDp)
             } else {
-                (fontSizeDp * 0.84f).coerceIn(refMinDp, refMaxDp)
+                (fontSizeDp * 0.78f).coerceIn(refMinDp, refMaxDp)
             }
-            val gapPx = (fontSizePx * 0.34f).coerceIn(4f * density, 10f * density)
+            val gapPx = (fontSizePx * 0.34f).coerceIn(diameter * 0.022f, diameter * 0.042f)
 
-            var refPx = refDp * density
+            var refPx = refDp * safeDensity
             var refHeightPx = refPx * max(lineHeightRatio, 1.22f)
 
             val verseBottomLimitY: Float
@@ -178,8 +180,9 @@ object WidgetTextFitter {
                 val maxArcWidth = baselineRadius * maxArcSpanRad
 
                 if (refArcWidth > maxArcWidth && maxArcWidth > 0f) {
-                    refDp = (refDp * (maxArcWidth / refArcWidth)).coerceAtLeast(9.5f)
-                    refPx = refDp * density
+                    val curvedFloorDp = min(max(9.5f, minReadableRefDp), refMaxDp)
+                    refDp = (refDp * (maxArcWidth / refArcWidth)).coerceAtLeast(curvedFloorDp)
+                    refPx = refDp * safeDensity
                     refHeightPx = refPx * max(lineHeightRatio, 1.22f)
                     baselineRadius = (rimOuterRadius - refPx * 0.22f).coerceAtLeast(refPx)
                     refArcWidth = measureWidthPx(referenceText, refPx) * 1.13f
@@ -194,10 +197,9 @@ object WidgetTextFitter {
                 refTopY = cy + refInnerRadius
                 refBottomY = cy + rimOuterRadius
             } else {
-                // Horizontal reference: find the lowest safe band inside the contour that fits referenceText.
                 var refWidth = measureWidthPx(referenceText, refPx) * 1.07f
                 val maxScanUp = (shapeBottomY - shapeTopY) * 0.34f
-                val stepPx = max(2f * density, 3f)
+                val stepPx = max(diameter * 0.012f, 2f)
 
                 fun findBestRefBand(reqWidth: Float, hPx: Float): Triple<Float, Float, Float>? {
                     var botY = shapeBottomY
@@ -215,10 +217,9 @@ object WidgetTextFitter {
 
                 var found = findBestRefBand(refWidth, refHeightPx)
                 if (found == null) {
-                    // Gently scale reference down to fit narrow bottom tips (e.g. Diamond / Flower)
                     var candidateDp = refDp * 0.90f
                     while (found == null && candidateDp >= minReadableRefDp) {
-                        val cPx = candidateDp * density
+                        val cPx = candidateDp * safeDensity
                         val cH = cPx * max(lineHeightRatio, 1.22f)
                         val cW = measureWidthPx(referenceText, cPx) * 1.07f
                         val attemptBand = findBestRefBand(cW, cH)
@@ -240,7 +241,6 @@ object WidgetTextFitter {
                     refLeftX = found.second
                     refCenterX = (found.second + found.third) / 2f
                 } else {
-                    // Last-resort placement centered inside the widest lower band
                     val fallbackBotY = shapeBottomY - maxScanUp * 0.65f
                     refTopY = fallbackBotY - refHeightPx
                     refBottomY = fallbackBotY
@@ -257,53 +257,62 @@ object WidgetTextFitter {
                 curvedRefEndY = Float.MAX_VALUE
             }
 
-            fun bandSpan(yTop: Float, yBottom: Float): Pair<Float, Float>? {
-                val baseSpan = contour.safeBandSpan(yTop, yBottom, hInsetPx) ?: return null
-                var left = baseSpan.first
-                var right = baseSpan.second
+            return RefMetrics(
+                refDp = refDp,
+                refHeightPx = refHeightPx,
+                gapPx = gapPx,
+                verseBottomLimitY = verseBottomLimitY,
+                refBottomPaddingPx = refBottomPaddingPx,
+                curvedClearanceRadius = curvedClearanceRadius,
+                curvedRefEndY = curvedRefEndY,
+                refLeftX = refLeftX,
+                refCenterX = refCenterX,
+                refTopY = refTopY,
+                refBottomY = refBottomY
+            )
+        }
 
-                if (isCurved) {
-                    val inkBottom = yBottom - (yBottom - yTop) * 0.10f
-                    if (inkBottom > curvedRefEndY) {
-                        val dy = inkBottom - cy
-                        if (dy >= curvedClearanceRadius) return null
-                        val halfChord = sqrt(
-                            (curvedClearanceRadius * curvedClearanceRadius - dy * dy).coerceAtLeast(0f)
-                        )
-                        left = max(left, cx - halfChord)
-                        right = min(right, cx + halfChord)
-                    }
+        fun bandSpanFor(ref: RefMetrics, yTop: Float, yBottom: Float): Pair<Float, Float>? {
+            val baseSpan = contour.safeBandSpan(yTop, yBottom, hInsetPx) ?: return null
+            var left = baseSpan.first
+            var right = baseSpan.second
+
+            if (isCurved) {
+                val inkBottom = yBottom - (yBottom - yTop) * 0.10f
+                if (inkBottom > ref.curvedRefEndY) {
+                    val dy = inkBottom - cy
+                    if (dy >= ref.curvedClearanceRadius) return null
+                    val halfChord = sqrt(
+                        (ref.curvedClearanceRadius * ref.curvedClearanceRadius - dy * dy).coerceAtLeast(0f)
+                    )
+                    left = max(left, cx - halfChord)
+                    right = min(right, cx + halfChord)
                 }
-                return if (right > left) left to right else null
             }
+            return if (right > left) left to right else null
+        }
 
-            var yCursor = customStartY ?: shapeTopY
+        fun placeWordsFrom(
+            fontSizeDp: Float,
+            ref: RefMetrics,
+            startY: Float
+        ): LayoutAttempt? {
+            val fontSizePx = fontSizeDp * safeDensity
+            val lineHeightPx = fontSizePx * lineHeightRatio
+            var yCursor = startY
             var wordIndex = 0
-            val placed = ArrayList<FittedLine>()
-            var firstLineTopY: Float? = null
+            val placed = ArrayList<FittedLine>(8)
 
             var safetySteps = 0
             while (wordIndex < words.size && safetySteps < 100) {
                 safetySteps++
                 val lineBottom = yCursor + lineHeightPx
-                if (lineBottom > verseBottomLimitY) {
-                    return null
-                }
+                if (lineBottom > ref.verseBottomLimitY) return null
 
-                val span = bandSpan(yCursor, lineBottom)
-                val availW = if (span != null) (span.second - span.first) * widthSafetyFactor else 0f
+                val span = bandSpanFor(ref, yCursor, lineBottom) ?: return null
+                val availW = (span.second - span.first) * widthSafetyFactor
                 val nextWord = words[wordIndex]
-                val nextWordW = measureWidthPx(nextWord, fontSizePx)
-
-                if (span == null || availW < nextWordW) {
-                    if (placed.isEmpty() && yCursor < verseBottomLimitY - lineHeightPx) {
-                        // Slide down past narrow top apex (Triangle, Arrow, Diamond, Flower, Semicircle)
-                        yCursor += lineHeightPx * 0.22f
-                        continue
-                    } else {
-                        return null
-                    }
-                }
+                if (measureWidthPx(nextWord, fontSizePx) > availW) return null
 
                 val sb = StringBuilder(nextWord)
                 wordIndex++
@@ -317,7 +326,6 @@ object WidgetTextFitter {
                     }
                 }
 
-                if (firstLineTopY == null) firstLineTopY = yCursor
                 placed.add(
                     FittedLine(
                         text = sb.toString(),
@@ -329,36 +337,48 @@ object WidgetTextFitter {
                 yCursor = lineBottom
             }
 
-            if (wordIndex < words.size) return null
-
-            val usedTop = firstLineTopY ?: shapeTopY
-            val usedBottom = yCursor
+            if (wordIndex < words.size || placed.isEmpty()) return null
 
             return LayoutAttempt(
                 fittedLines = placed,
                 verseFontSizeDp = fontSizeDp,
-                referenceFontSizeDp = refDp,
-                usedTopY = usedTop,
-                usedBottomY = usedBottom,
-                verseBottomLimitY = verseBottomLimitY,
-                refBottomPaddingPx = refBottomPaddingPx,
-                refHeightPx = refHeightPx,
-                gapPx = gapPx,
-                refLeftX = refLeftX,
-                refCenterX = refCenterX,
-                refTopY = refTopY,
-                refBottomY = refBottomY
+                ref = ref,
+                usedTopY = placed.first().topY,
+                usedBottomY = yCursor
             )
         }
 
-        // Binary search for the largest font size that fits 100% of words + reference strictly inside the shape
-        var low = 6.2f
+        fun findAnyValidLayout(fontSizeDp: Float): LayoutAttempt? {
+            val ref = computeRefMetrics(fontSizeDp)
+            val lineHeightPx = fontSizeDp * safeDensity * lineHeightRatio
+            val maxStartY = ref.verseBottomLimitY - lineHeightPx
+            if (maxStartY < shapeTopY) return null
+
+            // Rectangular Square has constant interior width across Y — single startY is exact
+            if (shape == WidgetShape.SQUARE) {
+                return placeWordsFrom(fontSizeDp, ref, shapeTopY)
+            }
+
+            val availH = (ref.verseBottomLimitY - shapeTopY).coerceAtLeast(1f)
+            // Sweep multiple starting positions so short leading words never get trapped in narrow apices
+            val steps = 16
+            for (i in 0..steps) {
+                val startY = shapeTopY + availH * (i * 0.05f)
+                if (startY > maxStartY) break
+                val attempt = placeWordsFrom(fontSizeDp, ref, startY)
+                if (attempt != null) return attempt
+            }
+            return null
+        }
+
+        // Binary search for the true maximum font size that fits 100% of words + reference inside the shape
+        var low = 6.0f
         var high = maxDp
         var best: LayoutAttempt? = null
 
         repeat(15) {
             val mid = (low + high) / 2f
-            val attempt = tryLayout(mid)
+            val attempt = findAnyValidLayout(mid)
             if (attempt != null) {
                 best = attempt
                 low = mid
@@ -367,79 +387,166 @@ object WidgetTextFitter {
             }
         }
 
-        val chosen = best ?: LayoutAttempt(
-            fittedLines = listOf(FittedLine(verseText, hInsetPx, (widthPx - hInsetPx).coerceAtLeast(hInsetPx + 1f), shapeTopY)),
-            verseFontSizeDp = 7.5f,
-            referenceFontSizeDp = minReadableRefDp,
-            usedTopY = shapeTopY,
-            usedBottomY = shapeBottomY - 18f * density,
-            verseBottomLimitY = shapeBottomY - 18f * density,
-            refBottomPaddingPx = vInsetPx,
-            refHeightPx = minReadableRefDp * density * 1.22f,
-            gapPx = 5f * density,
-            refLeftX = hInsetPx,
-            refCenterX = cx,
-            refTopY = shapeBottomY - 14f * density,
-            refBottomY = shapeBottomY
-        )
-
-        // Vertically balance the fitted verse block inside the available interior region of the shape
-        val blockHeight = chosen.usedBottomY - chosen.usedTopY
-        val availableVerticalSpan = (chosen.verseBottomLimitY - chosen.usedTopY).coerceAtLeast(0f)
-        val slack = (availableVerticalSpan - blockHeight).coerceAtLeast(0f)
-
-        val balanced = if (slack > 4f * density) {
-            val balanceFactor = if (isCurved) 0.50f else 0.48f
-            val targetStartY = chosen.usedTopY + slack * balanceFactor
-            tryLayout(chosen.verseFontSizeDp, customStartY = targetStartY) ?: chosen
-        } else {
-            chosen
+        val chosen = best ?: run {
+            val fallbackRef = computeRefMetrics(minReadableRefDp)
+            LayoutAttempt(
+                fittedLines = listOf(
+                    FittedLine(
+                        text = verseText,
+                        leftX = hInsetPx,
+                        rightX = (widthPx - hInsetPx).coerceAtLeast(hInsetPx + 1f),
+                        topY = shapeTopY
+                    )
+                ),
+                verseFontSizeDp = 7.5f,
+                ref = fallbackRef,
+                usedTopY = shapeTopY,
+                usedBottomY = (shapeBottomY - 18f * safeDensity).coerceAtLeast(shapeTopY + 1f)
+            )
         }
 
-        // For circular/scalloped shapes, adaptively tuck the curved reference slightly inward on
-        // shorter verses so there is never an awkward bottom gap.
+        // Fine-grained optimal vertical centering pass at the winning font size:
+        // picks the valid placement closest to the shape's interior optical centroid so the block
+        // can never get stranded near the top with excess empty bottom space.
+        val ref = chosen.ref
+        val lineHeightPx = chosen.verseFontSizeDp * safeDensity * lineHeightRatio
+        val availH = (ref.verseBottomLimitY - shapeTopY).coerceAtLeast(1f)
+        val maxStartY = (ref.verseBottomLimitY - lineHeightPx).coerceAtLeast(shapeTopY)
+        val targetCenterY = contour.verticalAreaCentroidY(shapeTopY, ref.verseBottomLimitY, hInsetPx)
+
+        val balanced: LayoutAttempt = if (shape == WidgetShape.SQUARE) {
+            val blockH = chosen.usedBottomY - chosen.usedTopY
+            val centeredStartY = (targetCenterY - blockH / 2f).coerceIn(shapeTopY, maxStartY)
+            placeWordsFrom(chosen.verseFontSizeDp, ref, centeredStartY) ?: chosen
+        } else {
+            var bestCentered = chosen
+            var bestScore = scorePlacement(chosen, targetCenterY, availH)
+            val sweepSteps = 40
+            val spanStart = (maxStartY - shapeTopY).coerceAtLeast(0f)
+            for (i in 0..sweepSteps) {
+                val candStartY = shapeTopY + spanStart * (i.toFloat() / sweepSteps.toFloat())
+                val cand = placeWordsFrom(chosen.verseFontSizeDp, ref, candStartY) ?: continue
+                val score = scorePlacement(cand, targetCenterY, availH)
+                if (score < bestScore) {
+                    bestScore = score
+                    bestCentered = cand
+                }
+            }
+            bestCentered
+        }
+
+        val polishedLines = balanceTrailingOrphan(
+            lines = balanced.fittedLines,
+            fontSizePx = balanced.verseFontSizeDp * safeDensity,
+            widthSafetyFactor = widthSafetyFactor,
+            measureWidthPx = measureWidthPx
+        )
+
+        // For circular/scalloped shapes, adaptively tuck the curved reference inward on shorter
+        // verses so there is never an awkward bottom gap.
         val adaptiveArcOuterFraction = if (isCurved && diameter > 0f) {
             val rimOuterPx = rimOuterFraction * diameter
             val usedBottomFromCenter = balanced.usedBottomY - cy
-            val desiredOuterPx = usedBottomFromCenter + balanced.gapPx + balanced.refHeightPx + 4f * density
+            val desiredOuterPx = usedBottomFromCenter + ref.gapPx + ref.refHeightPx + diameter * 0.018f
             val extraBottomGap = (rimOuterPx - desiredOuterPx).coerceAtLeast(0f)
-            val tuckedOuterPx = rimOuterPx - extraBottomGap * 0.45f
+            val tuckedOuterPx = rimOuterPx - extraBottomGap * 0.55f
             (tuckedOuterPx / diameter).coerceIn(minArcOuterFraction, rimOuterFraction)
         } else {
             rimOuterFraction
         }
 
         return FittedWidgetText(
-            fittedLines = balanced.fittedLines,
+            fittedLines = polishedLines,
             verseFontSizeDp = balanced.verseFontSizeDp,
-            referenceFontSizeDp = balanced.referenceFontSizeDp,
+            referenceFontSizeDp = ref.refDp,
             lineHeightMultiplier = lineHeightRatio,
             topPaddingPx = shapeTopY,
-            referenceBottomPaddingPx = balanced.refBottomPaddingPx,
-            verseBottomPaddingPx = (heightPx - balanced.verseBottomLimitY).coerceAtLeast(0f),
+            referenceBottomPaddingPx = ref.refBottomPaddingPx,
+            verseBottomPaddingPx = (heightPx - ref.verseBottomLimitY).coerceAtLeast(0f),
             isCurvedReference = isCurved,
             referenceArcOuterRadiusFraction = adaptiveArcOuterFraction,
-            referenceLeftX = balanced.refLeftX,
-            referenceCenterX = balanced.refCenterX,
-            referenceTopY = balanced.refTopY,
-            referenceBottomY = balanced.refBottomY,
+            referenceLeftX = ref.refLeftX,
+            referenceCenterX = ref.refCenterX,
+            referenceTopY = ref.refTopY,
+            referenceBottomY = ref.refBottomY,
             leftAligned = leftAligned
         )
     }
 
-    private data class LayoutAttempt(
-        val fittedLines: List<FittedLine>,
-        val verseFontSizeDp: Float,
-        val referenceFontSizeDp: Float,
-        val usedTopY: Float,
-        val usedBottomY: Float,
-        val verseBottomLimitY: Float,
-        val refBottomPaddingPx: Float,
+    private fun scorePlacement(
+        attempt: LayoutAttempt,
+        targetCenterY: Float,
+        availH: Float
+    ): Float {
+        val blockCenterY = (attempt.usedTopY + attempt.usedBottomY) / 2f
+        val centerError = abs(blockCenterY - targetCenterY) / availH.coerceAtLeast(1f)
+        val lineCountPenalty = attempt.fittedLines.size * 0.014f
+        val firstLine = attempt.fittedLines.first().text
+        val tinyTopOrphanPenalty = if (
+            attempt.fittedLines.size >= 2 &&
+            firstLine.indexOf(' ') < 0 &&
+            firstLine.length <= 4
+        ) {
+            0.032f
+        } else {
+            0f
+        }
+        return centerError + lineCountPenalty + tinyTopOrphanPenalty
+    }
+
+    /**
+     * Prevents a lopsided single short dangling word on the final line when pulling one word down
+     * from the penultimate line fits cleanly inside the final line's exact shape contour span.
+     */
+    private fun balanceTrailingOrphan(
+        lines: List<FittedLine>,
+        fontSizePx: Float,
+        widthSafetyFactor: Float,
+        measureWidthPx: (String, Float) -> Float
+    ): List<FittedLine> {
+        if (lines.size < 2) return lines
+        val last = lines.last()
+        val prev = lines[lines.size - 2]
+        if (last.text.indexOf(' ') >= 0) return lines
+
+        val prevWords = prev.text.split(' ')
+        if (prevWords.size < 3) return lines
+
+        val lastW = measureWidthPx(last.text, fontSizePx)
+        val prevW = measureWidthPx(prev.text, fontSizePx)
+        if (lastW >= prevW * 0.38f) return lines
+
+        val movedWord = prevWords.last()
+        val newLastText = "$movedWord ${last.text}"
+        val lastAvailW = (last.rightX - last.leftX) * widthSafetyFactor
+        if (measureWidthPx(newLastText, fontSizePx) > lastAvailW) return lines
+
+        val newPrevText = prevWords.dropLast(1).joinToString(" ")
+        val out = lines.toMutableList()
+        out[out.size - 2] = prev.copy(text = newPrevText)
+        out[out.size - 1] = last.copy(text = newLastText)
+        return out
+    }
+
+    private data class RefMetrics(
+        val refDp: Float,
         val refHeightPx: Float,
         val gapPx: Float,
+        val verseBottomLimitY: Float,
+        val refBottomPaddingPx: Float,
+        val curvedClearanceRadius: Float,
+        val curvedRefEndY: Float,
         val refLeftX: Float,
         val refCenterX: Float,
         val refTopY: Float,
         val refBottomY: Float
+    )
+
+    private data class LayoutAttempt(
+        val fittedLines: List<FittedLine>,
+        val verseFontSizeDp: Float,
+        val ref: RefMetrics,
+        val usedTopY: Float,
+        val usedBottomY: Float
     )
 }

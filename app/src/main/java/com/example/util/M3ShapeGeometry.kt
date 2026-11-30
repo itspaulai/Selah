@@ -49,6 +49,86 @@ object M3ShapeGeometry {
         val minY: Float,
         val maxY: Float
     ) {
+        private val lutRows = 256
+        private val lutLeft = FloatArray(lutRows)
+        private val lutRight = FloatArray(lutRows)
+        private val lutValid = BooleanArray(lutRows)
+        private var lutBuilt = false
+
+        private fun ensureLut() {
+            if (lutBuilt) return
+            lutBuilt = true
+            val spanY = maxY - minY
+            val n = xs.size
+            if (n < 3 || spanY <= 1e-4f) return
+
+            // Collect per-row x-intersections via edge-bucket sweep so LUT construction is O(edges)
+            val rowCounts = IntArray(lutRows)
+            val maxCrossings = 16
+            val rowCrossings = FloatArray(lutRows * maxCrossings)
+
+            var j = n - 1
+            for (i in 0 until n) {
+                val yi = ys[i]
+                val yj = ys[j]
+                if (yi != yj) {
+                    val yLo = min(yi, yj)
+                    val yHi = max(yi, yj)
+                    val rStart = (((yLo - minY) / spanY) * (lutRows - 1)).toInt().coerceIn(0, lutRows - 1)
+                    val rEnd = (((yHi - minY) / spanY) * (lutRows - 1) + 1f).toInt().coerceIn(0, lutRows - 1)
+                    val invDy = 1f / (yj - yi)
+                    val xi = xs[i]
+                    val dx = xs[j] - xi
+                    for (r in rStart..rEnd) {
+                        val y = minY + (r + 0.5f) * (spanY / lutRows)
+                        if ((yi <= y && yj > y) || (yj <= y && yi > y)) {
+                            val c = rowCounts[r]
+                            if (c < maxCrossings) {
+                                rowCrossings[r * maxCrossings + c] = xi + (y - yi) * invDy * dx
+                                rowCounts[r] = c + 1
+                            }
+                        }
+                    }
+                }
+                j = i
+            }
+
+            for (r in 0 until lutRows) {
+                val count = rowCounts[r]
+                if (count < 2) continue
+                val base = r * maxCrossings
+                for (a in 1 until count) {
+                    val key = rowCrossings[base + a]
+                    var k = a - 1
+                    while (k >= 0 && rowCrossings[base + k] > key) {
+                        rowCrossings[base + k + 1] = rowCrossings[base + k]
+                        k--
+                    }
+                    rowCrossings[base + k + 1] = key
+                }
+                var bestL = 0f
+                var bestR = 0f
+                var bestW = -1f
+                var idx = 0
+                while (idx + 1 < count) {
+                    val l = rowCrossings[base + idx]
+                    val rVal = rowCrossings[base + idx + 1]
+                    val w = rVal - l
+                    if (w > bestW) {
+                        bestW = w
+                        bestL = l
+                        bestR = rVal
+                    }
+                    idx += 2
+                }
+                if (bestW > 0f) {
+                    lutLeft[r] = bestL
+                    lutRight[r] = bestR
+                    lutValid[r] = true
+                }
+            }
+        }
+
         fun toAndroidPath(): Path {
             val path = Path()
             if (cubics.isEmpty()) return path
@@ -62,53 +142,14 @@ object M3ShapeGeometry {
 
         /**
          * Returns the widest interior horizontal interval (leftX, rightX) inside the polygon at [y],
-         * or null if [y] lies outside the shape.
+         * or null if [y] lies outside the shape. Uses an O(1) precomputed scanline LUT.
          */
         fun horizontalSpanAt(y: Float): Pair<Float, Float>? {
-            val n = xs.size
-            if (n < 3) return null
-            val intersections = FloatArray(24)
-            var count = 0
-            var j = n - 1
-            for (i in 0 until n) {
-                val yi = ys[i]
-                val yj = ys[j]
-                if ((yi <= y && yj > y) || (yj <= y && yi > y)) {
-                    val t = (y - yi) / (yj - yi)
-                    val ix = xs[i] + t * (xs[j] - xs[i])
-                    if (count < intersections.size) {
-                        intersections[count++] = ix
-                    }
-                }
-                j = i
-            }
-            if (count < 2) return null
-            // Insertion sort tiny array
-            for (i in 1 until count) {
-                val key = intersections[i]
-                var k = i - 1
-                while (k >= 0 && intersections[k] > key) {
-                    intersections[k + 1] = intersections[k]
-                    k--
-                }
-                intersections[k + 1] = key
-            }
-            var bestLeft = 0f
-            var bestRight = 0f
-            var bestWidth = -1f
-            var idx = 0
-            while (idx + 1 < count) {
-                val l = intersections[idx]
-                val r = intersections[idx + 1]
-                val w = r - l
-                if (w > bestWidth) {
-                    bestWidth = w
-                    bestLeft = l
-                    bestRight = r
-                }
-                idx += 2
-            }
-            return if (bestWidth > 0f) bestLeft to bestRight else null
+            val spanY = maxY - minY
+            if (spanY <= 1e-4f || y < minY || y > maxY) return null
+            ensureLut()
+            val r = (((y - minY) / spanY) * lutRows).toInt().coerceIn(0, lutRows - 1)
+            return if (lutValid[r]) lutLeft[r] to lutRight[r] else null
         }
 
         /**
@@ -121,13 +162,40 @@ object M3ShapeGeometry {
             horizontalInsetPx: Float
         ): Pair<Float, Float>? {
             val bandH = (yBottom - yTop).coerceAtLeast(0f)
-            val s0 = horizontalSpanAt(yTop + bandH * 0.12f) ?: return null
-            val s1 = horizontalSpanAt(yTop + bandH * 0.50f) ?: return null
-            val s2 = horizontalSpanAt(yBottom - bandH * 0.12f) ?: return null
+            val s0 = horizontalSpanAt(yTop + bandH * 0.08f) ?: return null
+            val s1 = horizontalSpanAt(yTop + bandH * 0.28f) ?: return null
+            val s2 = horizontalSpanAt(yTop + bandH * 0.50f) ?: return null
+            val s3 = horizontalSpanAt(yTop + bandH * 0.72f) ?: return null
+            val s4 = horizontalSpanAt(yTop + bandH * 0.92f) ?: return null
 
-            val left = max(s0.first, max(s1.first, s2.first)) + horizontalInsetPx
-            val right = min(s0.second, min(s1.second, s2.second)) - horizontalInsetPx
+            val left = max(s0.first, max(s1.first, max(s2.first, max(s3.first, s4.first)))) + horizontalInsetPx
+            val right = min(s0.second, min(s1.second, min(s2.second, min(s3.second, s4.second)))) - horizontalInsetPx
             return if (right > left) left to right else null
+        }
+
+        /**
+         * Returns the vertical area centroid of the interior region [yTop, yBottom], giving
+         * naturally balanced optical centering for symmetric, domed, and bottom-heavy shapes alike.
+         */
+        fun verticalAreaCentroidY(yTop: Float, yBottom: Float, horizontalInsetPx: Float): Float {
+            val mid = (yTop + yBottom) / 2f
+            val spanY = maxY - minY
+            if (spanY <= 1e-4f || yBottom <= yTop) return mid
+            ensureLut()
+            val rStart = (((yTop - minY) / spanY) * lutRows).toInt().coerceIn(0, lutRows - 1)
+            val rEnd = (((yBottom - minY) / spanY) * lutRows).toInt().coerceIn(0, lutRows - 1)
+            var weightedY = 0.0
+            var totalW = 0.0
+            for (r in rStart..rEnd) {
+                if (!lutValid[r]) continue
+                val w = ((lutRight[r] - lutLeft[r]) - 2f * horizontalInsetPx).coerceAtLeast(0f)
+                if (w > 0f) {
+                    val y = minY + (r + 0.5f) * (spanY / lutRows)
+                    weightedY += y * w
+                    totalW += w
+                }
+            }
+            return if (totalW > 1e-3) (weightedY / totalW).toFloat() else mid
         }
     }
 
@@ -139,7 +207,7 @@ object M3ShapeGeometry {
     ): ShapeContour {
         val w = width.coerceAtLeast(1f)
         val h = height.coerceAtLeast(1f)
-        val isWide = w > h * 1.25f && size == WidgetSize.MEDIUM
+        val isWide = w > h * 1.28f
 
         val rawCubics = buildCubics(shape, w, h, isWide)
         val normalized = fitCubicsToBox(

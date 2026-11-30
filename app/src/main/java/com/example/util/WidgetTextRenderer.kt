@@ -195,14 +195,15 @@ object WidgetTextRenderer {
         // letterboxing, while strictly circular shapes stay centered at min(w, h).
         val logicalWidthDp = widthDp.coerceAtLeast(80f)
         val logicalHeightDp = heightDp.coerceAtLeast(80f)
+        val isWide = logicalWidthDp > logicalHeightDp * 1.28f
+        val maxLogicalSide = max(logicalWidthDp, logicalHeightDp).coerceAtLeast(1f)
 
-        val maxSidePx = when (size) {
-            WidgetSize.SMALL -> 360
-            WidgetSize.MEDIUM -> 620
-            WidgetSize.LARGE -> 560
+        val maxSidePx = when {
+            isWide -> 620
+            maxLogicalSide >= 200f -> 560
+            else -> 360
         }
         val desiredDensity = deviceDensity.coerceIn(2.0f, 2.5f)
-        val maxLogicalSide = max(logicalWidthDp, logicalHeightDp).coerceAtLeast(1f)
         val effectiveDensity = min(desiredDensity, maxSidePx / maxLogicalSide)
 
         val targetWidthPx = ceil(logicalWidthDp * effectiveDensity).toInt().coerceAtLeast(160)

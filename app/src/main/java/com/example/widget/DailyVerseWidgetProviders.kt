@@ -43,10 +43,11 @@ abstract class BaseDailyVerseWidgetProvider(
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                SelahWidgetUpdater.updateSpecificWidgets(
+                SelahWidgetUpdater.updateWidgetWithOptions(
                     context = context,
                     appWidgetManager = appWidgetManager,
-                    appWidgetIds = intArrayOf(appWidgetId),
+                    appWidgetId = appWidgetId,
+                    options = newOptions,
                     defaultSize = defaultSize
                 )
             } finally {
