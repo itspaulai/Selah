@@ -1,0 +1,29 @@
+<resources>
+    <string name="bible_full_title">Full Bible</string>
+    <string name="bible_options">Options</string>
+    <string name="bible_edition_en">King James Version (English)</string>
+    <string name="bible_edition_ru">Synodal Bible (Russian)</string>
+    <string name="bible_edition_es">Reina-Valera 1909 (Spanish)</string>
+    <string name="bible_edition_imported">Imported edition</string>
+    <string name="bible_canon_all">All books</string>
+    <string name="bible_canon_orthodox">Orthodox · 77</string>
+    <string name="bible_canon_protestant">Protestant · 66</string>
+    <string name="bible_canon_extra">Appendices</string>
+    <string name="bible_brackets_original">Show square brackets</string>
+    <string name="bible_brackets_marks">Hide bracket marks only</string>
+    <string name="bible_brackets_content">Hide brackets and their contents</string>
+    <string name="bible_search">Search books and verse text</string>
+    <string name="bible_chapter_number">Chapter %1$d</string>
+    <string name="bible_no_results">No results in this edition and filter.</string>
+    <string name="bible_import_usfm">Import USFM or ZIP</string>
+    <string name="bible_import_done">Bible edition imported.</string>
+    <string name="bible_import_failed">Could not import this USFM file or ZIP.</string>
+    <string name="bible_load_failed">Could not load the Bible edition.</string>
+    <string name="bible_favorites_import">Import Slovo favorites</string>
+    <string name="bible_favorites_export">Export Bible favorites</string>
+    <string name="bible_favorites_import_failed">Could not import this Slovo favorites file.</string>
+    <string name="bible_favorites_export_failed">Could not export Bible favorites.</string>
+    <string name="bible_favorites_import_done">Bible favorites merged.</string>
+    <string name="bible_favorites_export_done">Bible favorites exported.</string>
+    <string name="bible_favorites_empty_file">No supported Bible references found.</string>
+</resources>

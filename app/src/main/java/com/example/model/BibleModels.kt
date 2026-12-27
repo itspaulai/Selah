@@ -2,6 +2,7 @@ package com.example.model
 
 import androidx.annotation.StringRes
 import com.example.R
+import com.example.offline.BibleBracketMode
 import java.util.Locale
 
 enum class AppLanguage(
@@ -327,5 +328,8 @@ data class SelahPreferences(
     val widgetFontStyle: WidgetFontStyle = WidgetFontStyle.PIXEL_SANS,
     val widgetTextScale: WidgetTextScale = WidgetTextScale.COMFORTABLE,
     val appThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
-    val useDynamicColor: Boolean = true
+    val useDynamicColor: Boolean = true,
+    val bibleBracketMode: BibleBracketMode = BibleBracketMode.ORIGINAL,
+    val offlineBibleEdition: String? = null,
+    val offlineFavoriteIds: Set<String> = emptySet()
 )

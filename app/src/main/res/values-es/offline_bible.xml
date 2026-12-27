@@ -1,0 +1,29 @@
+<resources>
+    <string name="bible_full_title">Biblia completa</string>
+    <string name="bible_options">Opciones</string>
+    <string name="bible_edition_en">King James Version (inglés)</string>
+    <string name="bible_edition_ru">Biblia sinodal (ruso)</string>
+    <string name="bible_edition_es">Reina-Valera 1909 (español)</string>
+    <string name="bible_edition_imported">Edición importada</string>
+    <string name="bible_canon_all">Todos los libros</string>
+    <string name="bible_canon_orthodox">Ortodoxo · 77</string>
+    <string name="bible_canon_protestant">Protestante · 66</string>
+    <string name="bible_canon_extra">Apéndices</string>
+    <string name="bible_brackets_original">Mostrar corchetes</string>
+    <string name="bible_brackets_marks">Ocultar solo los corchetes</string>
+    <string name="bible_brackets_content">Ocultar corchetes y su contenido</string>
+    <string name="bible_search">Buscar libros y texto de versículos</string>
+    <string name="bible_chapter_number">Capítulo %1$d</string>
+    <string name="bible_no_results">No hay resultados para esta edición y filtro.</string>
+    <string name="bible_import_usfm">Importar USFM o ZIP</string>
+    <string name="bible_import_done">Edición bíblica importada.</string>
+    <string name="bible_import_failed">No se pudo importar el archivo USFM o ZIP.</string>
+    <string name="bible_load_failed">No se pudo cargar la edición bíblica.</string>
+    <string name="bible_favorites_import">Importar favoritos de Slovo</string>
+    <string name="bible_favorites_export">Exportar versículos favoritos</string>
+    <string name="bible_favorites_import_failed">No se pudo importar el archivo de favoritos de Slovo.</string>
+    <string name="bible_favorites_export_failed">No se pudieron exportar los favoritos.</string>
+    <string name="bible_favorites_import_done">Se añadieron los versículos favoritos.</string>
+    <string name="bible_favorites_export_done">Favoritos exportados.</string>
+    <string name="bible_favorites_empty_file">No se encontraron referencias bíblicas compatibles.</string>
+</resources>

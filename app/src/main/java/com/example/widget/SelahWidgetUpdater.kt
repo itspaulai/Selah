@@ -287,7 +287,7 @@ object SelahWidgetUpdater {
         }
         val views = RemoteViews(context.packageName, layoutRes)
 
-        val verseText = verse.textFor(prefs.translation)
+        val verseText = prefs.bibleBracketMode.apply(verse.textFor(prefs.translation))
         val localizedRef = verse.referenceFor(prefs.translation)
         val palette = resolvePalette(context, prefs.widgetColorStyle)
 
