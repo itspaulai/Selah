@@ -247,7 +247,7 @@ private fun LiveWidgetCard(
     onClick: () -> Unit
 ) {
     val colors = resolvePreviewColors(preferences.widgetColorStyle)
-    val verseText = verse.textFor(preferences.translation)
+    val verseText = preferences.bibleBracketMode.apply(verse.textFor(preferences.translation))
     val referenceText = verse.referenceFor(preferences.translation)
     val verseLanguage = preferences.translation.language
     val resolvedShape = remember(widgetShape, size) {

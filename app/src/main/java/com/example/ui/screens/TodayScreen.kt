@@ -258,7 +258,7 @@ fun TodayScreen(
                             )
 
                             AnimatedContent(
-                                targetState = prefs.translation to verse.textFor(prefs.translation),
+                                targetState = prefs.translation to prefs.bibleBracketMode.apply(verse.textFor(prefs.translation)),
                                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                                 label = "verse_translation_crossfade"
                             ) { (targetTranslation, verseText) ->

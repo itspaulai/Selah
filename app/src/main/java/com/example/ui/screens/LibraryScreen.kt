@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
@@ -49,6 +51,7 @@ import com.example.model.AppLanguage
 import com.example.model.BibleTranslation
 import com.example.model.DailyVerse
 import com.example.model.VerseTheme
+import com.example.offline.BibleBracketMode
 import com.example.ui.LibraryFilter
 import com.example.ui.SelahUiState
 import com.example.ui.theme.bodySansFontFamily
@@ -60,6 +63,7 @@ fun LibraryScreen(
     onSearchQueryChange: (String) -> Unit,
     onSelectFilter: (LibraryFilter) -> Unit,
     onSelectTheme: (VerseTheme) -> Unit,
+    onOpenOfflineBible: () -> Unit,
     onOpenVerse: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -88,6 +92,73 @@ fun LibraryScreen(
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(26.dp))
+                        .clickable(onClick = onOpenOfflineBible)
+                        .testTag("library_open_offline_bible"),
+                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(42.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.bible_full_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.bible_full_card_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.72f),
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
 
                 OutlinedTextField(
                     value = uiState.searchQuery,
@@ -200,6 +271,7 @@ fun LibraryScreen(
                             verse = verse,
                             translation = uiState.preferences.translation,
                             appLanguage = uiState.preferences.appLanguage,
+                            bracketMode = uiState.preferences.bibleBracketMode,
                             isToday = verse.id == uiState.todayVerse.id,
                             isFavorite = verse.id in uiState.preferences.favoriteVerseIds,
                             onClick = { onOpenVerse(verse.id) },
@@ -218,6 +290,7 @@ private fun VerseLibraryCard(
     verse: DailyVerse,
     translation: BibleTranslation,
     appLanguage: AppLanguage,
+    bracketMode: BibleBracketMode,
     isToday: Boolean,
     isFavorite: Boolean,
     onClick: () -> Unit,
@@ -317,7 +390,7 @@ private fun VerseLibraryCard(
             }
 
             Text(
-                text = verse.textFor(translation),
+                text = bracketMode.apply(verse.textFor(translation)),
                 fontFamily = editorialSerifFontFamily(translation.language),
                 fontSize = 18.sp,
                 lineHeight = 27.sp,

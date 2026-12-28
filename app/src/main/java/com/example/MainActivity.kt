@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -57,6 +59,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.BibleTranslation
 import com.example.model.DailyVerse
 import com.example.model.WidgetSize
+import com.example.offline.OfflineBibleScreen
+import com.example.offline.OfflineBibleViewModel
 import com.example.ui.SelahViewModel
 import com.example.ui.components.AboutSelahDialog
 import com.example.ui.components.TranslationPickerSheet
@@ -71,6 +75,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val viewModel: SelahViewModel by viewModels()
+    private val offlineBibleViewModel: OfflineBibleViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,7 +95,9 @@ class MainActivity : ComponentActivity() {
 
             CompositionLocalProvider(
                 LocalContext provides localizedContext,
-                LocalConfiguration provides localizedContext.resources.configuration
+                LocalConfiguration provides localizedContext.resources.configuration,
+                LocalActivityResultRegistryOwner provides this@MainActivity,
+                LocalOnBackPressedDispatcherOwner provides this@MainActivity
             ) {
                 SelahTheme(
                     themeMode = uiState.preferences.appThemeMode,
@@ -99,6 +106,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     SelahApp(
                         viewModel = viewModel,
+                        offlineBibleViewModel = offlineBibleViewModel,
                         activityContext = this@MainActivity
                     )
                 }
@@ -159,6 +167,7 @@ private enum class SelahDestination(
 @Composable
 private fun SelahApp(
     viewModel: SelahViewModel,
+    offlineBibleViewModel: OfflineBibleViewModel,
     activityContext: Context
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -166,6 +175,7 @@ private fun SelahApp(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var currentTab by rememberSaveable { mutableStateOf(SelahDestination.TODAY) }
+    var showOfflineBible by rememberSaveable { mutableStateOf(false) }
     var showTranslationSheet by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
 
@@ -177,13 +187,13 @@ private fun SelahApp(
 
     fun copyVerseToClipboard(verse: DailyVerse, translation: BibleTranslation) {
         val clipboard = activityContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val formatted = "\"${verse.textFor(translation)}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
+        val formatted = "\"${uiState.preferences.bibleBracketMode.apply(verse.textFor(translation))}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
         clipboard?.setPrimaryClip(ClipData.newPlainText("Daily Bible Verse", formatted))
         scope.launch { snackbarHostState.showSnackbar(copiedMsg) }
     }
 
     fun shareVerse(verse: DailyVerse, translation: BibleTranslation) {
-        val formatted = "\"${verse.textFor(translation)}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
+        val formatted = "\"${uiState.preferences.bibleBracketMode.apply(verse.textFor(translation))}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, formatted)
@@ -200,11 +210,29 @@ private fun SelahApp(
     }
 
     val activeReaderVerse = uiState.activeReaderVerse
-    if (activeReaderVerse != null) {
+    if (showOfflineBible && activeReaderVerse == null) {
+        OfflineBibleScreen(
+            viewModel = offlineBibleViewModel,
+            preferences = uiState.preferences,
+            onCopyText = { text ->
+                val clipboard = activityContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Bible Verse", text))
+            },
+            onShareText = { text ->
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
+                activityContext.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
+            },
+            onClose = { showOfflineBible = false }
+        )
+    } else if (activeReaderVerse != null) {
         ChapterReaderScreen(
             verse = activeReaderVerse,
             translation = uiState.preferences.translation,
             appLanguage = uiState.preferences.appLanguage,
+            bracketMode = uiState.preferences.bibleBracketMode,
             isFavorite = activeReaderVerse.id in uiState.preferences.favoriteVerseIds,
             onBack = { viewModel.closeReader() },
             onOpenTranslationPicker = { showTranslationSheet = true },
@@ -327,6 +355,7 @@ private fun SelahApp(
                                     onSearchQueryChange = viewModel::updateSearchQuery,
                                     onSelectFilter = viewModel::selectLibraryFilter,
                                     onSelectTheme = viewModel::selectThemeFilter,
+                                    onOpenOfflineBible = { showOfflineBible = true },
                                     onOpenVerse = { viewModel.openReader(it) },
                                     onToggleFavorite = { toggleFavoriteWithFeedback(it) }
                                 )
