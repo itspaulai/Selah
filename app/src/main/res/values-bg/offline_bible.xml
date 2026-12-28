@@ -3,7 +3,7 @@
     <string name="bible_full_card_subtitle">Цялата Библия офлайн · 6 превода</string>
     <string name="bible_options">Опции</string>
     <string name="bible_options_title">Четене и издания</string>
-    <string name="bible_options_subtitle">100% офлайн · изберете превод или управлявайте данни</string>
+    <string name="bible_options_subtitle" formatted="false">100% офлайн · изберете превод или управлявайте данни</string>
     <string name="bible_section_editions">Библейски издания</string>
     <string name="bible_section_brackets">Квадратни скоби</string>
     <string name="bible_section_import_backup">Импортиране и архив</string>
@@ -35,7 +35,6 @@
     <string name="bible_brackets_short_marks">Без скоби</string>
     <string name="bible_brackets_short_content">Скрий</string>
     <string name="bible_search">Търсете книги и стихове</string>
-    <string name="bible_chapter_number">Глава %1$d</string>
     <string name="bible_chapters_count">%1$d глави</string>
     <string name="bible_chapter_short">Гл. %1$d</string>
     <string name="bible_books_count">%1$d книги</string>

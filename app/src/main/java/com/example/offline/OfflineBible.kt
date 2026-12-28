@@ -122,22 +122,42 @@ internal object OfflineBibleFormat {
 }
 
 internal object OfflineFavoritesFormat {
-    private val reference = Regex("(?:bible|usfm|en|es|fr|fr_lsg|bg):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
+    private const val MAX_FAVORITES = 10_000
+    private val reference = Regex("(?:bible|usfm|en|es|fr|fr_lsg|bg):[0-9A-Z]{3}:[1-9][0-9]{0,2}:[0-9]{1,3}[a-z]?(?:-[0-9]{1,3}[a-z]?)?")
 
     fun export(ids: Set<String>): String = JSONObject().put("format", "slovo-favorites").put("version", 1)
         .put("favorites", JSONArray(ids.sorted().map { id ->
             val parts = id.split(':')
-            if (parts[0] == "bible") JSONObject().put("book", parts[1]).put("chapter", parts[2].toInt()).put("verse", parts[3])
-            else JSONObject().put("id", id)
+            val chapter = parts.getOrNull(2)?.toIntOrNull()
+            if (parts.size == 4 && parts[0] == "bible" && chapter != null && chapter in 1..999) {
+                JSONObject().put("book", parts[1]).put("chapter", chapter).put("verse", parts[3])
+            } else {
+                JSONObject().put("id", id)
+            }
         })).toString(2)
 
     fun import(raw: String): Set<String> {
         val root = JSONObject(raw.removePrefix("\uFEFF"))
         require(root.optString("format") == "slovo-favorites" && root.optInt("version") == 1)
-        return root.getJSONArray("favorites").mapObjects { item ->
-            if (item.has("id")) item.getString("id")
-            else "bible:${item.getString("book").uppercase(Locale.ROOT)}:${item.getInt("chapter")}:${item.getString("verse")}"
-        }.filterTo(linkedSetOf(), reference::matches)
+        val array = root.getJSONArray("favorites")
+        val result = linkedSetOf<String>()
+        for (i in 0 until array.length()) {
+            if (result.size >= MAX_FAVORITES) break
+            val item = array.optJSONObject(i) ?: continue
+            val candidate = if (item.has("id")) {
+                item.optString("id")
+            } else {
+                val book = item.optString("book").uppercase(Locale.ROOT)
+                val chapter = item.optInt("chapter", -1)
+                val verse = item.optString("verse")
+                if (book.isEmpty() || chapter !in 1..999 || verse.isEmpty()) continue
+                "bible:$book:$chapter:$verse"
+            }
+            if (reference.matches(candidate)) {
+                result.add(candidate)
+            }
+        }
+        return result
     }
 }
 

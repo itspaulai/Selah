@@ -145,6 +145,6 @@
 
     <!-- About / Privacy -->
     <string name="about_title">Относно Selah</string>
-    <string name="about_body">Selah е спокойно приложение с отворен код за ежедневен библейски стих, създадено за поверителност и съсредоточеност.\n\n• 100% офлайн — не изисква достъп до интернет\n• Без профили, без проследяване, без реклами\n• Преводи в обществено достояние: Библия 1940 (ББ40), Louis Segond 1910 (LSG), World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) и Bible in Basic English (BBE)\n• Автоматично ежедневно обновяване на уиджета с динамични цветове Material You</string>
+    <string name="about_body" formatted="false">Selah е спокойно приложение с отворен код за ежедневен библейски стих, създадено за поверителност и съсредоточеност.\n\n• 100% офлайн — не изисква достъп до интернет\n• Без профили, без проследяване, без реклами\n• Преводи в обществено достояние: Библия 1940 (ББ40), Louis Segond 1910 (LSG), World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) и Bible in Basic English (BBE)\n• Автоматично ежедневно обновяване на уиджета с динамични цветове Material You</string>
     <string name="action_close">Затвори</string>
 </resources>

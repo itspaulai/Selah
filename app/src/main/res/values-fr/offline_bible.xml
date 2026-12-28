@@ -3,7 +3,7 @@
     <string name="bible_full_card_subtitle">Lire hors ligne · 6 traductions</string>
     <string name="bible_options">Options</string>
     <string name="bible_options_title">Lecture et éditions</string>
-    <string name="bible_options_subtitle">100 % hors ligne · choisissez une traduction ou gérez vos données</string>
+    <string name="bible_options_subtitle" formatted="false">100 % hors ligne · choisissez une traduction ou gérez vos données</string>
     <string name="bible_section_editions">Éditions bibliques</string>
     <string name="bible_section_brackets">Crochets dans le texte</string>
     <string name="bible_section_import_backup">Importation et sauvegarde</string>
@@ -35,7 +35,6 @@
     <string name="bible_brackets_short_marks">Sans crochets</string>
     <string name="bible_brackets_short_content">Masquer</string>
     <string name="bible_search">Rechercher des livres et des versets</string>
-    <string name="bible_chapter_number">Chapitre %1$d</string>
     <string name="bible_chapters_count">%1$d chapitres</string>
     <string name="bible_chapter_short">Ch. %1$d</string>
     <string name="bible_books_count">%1$d livres</string>

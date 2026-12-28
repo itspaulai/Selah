@@ -3,7 +3,7 @@
     <string name="bible_full_card_subtitle">Read every book offline · 6 translations</string>
     <string name="bible_options">Options</string>
     <string name="bible_options_title">Reader &amp; editions</string>
-    <string name="bible_options_subtitle">100% offline · choose a translation or manage data</string>
+    <string name="bible_options_subtitle" formatted="false">100% offline · choose a translation or manage data</string>
     <string name="bible_section_editions">Bible editions</string>
     <string name="bible_section_brackets">Editorial brackets</string>
     <string name="bible_section_import_backup">Import &amp; backup</string>
@@ -35,7 +35,6 @@
     <string name="bible_brackets_short_marks">No marks</string>
     <string name="bible_brackets_short_content">Hide all</string>
     <string name="bible_search">Search books and verses</string>
-    <string name="bible_chapter_number">Chapter %1$d</string>
     <string name="bible_chapters_count">%1$d chapters</string>
     <string name="bible_chapter_short">Ch. %1$d</string>
     <string name="bible_books_count">%1$d books</string>

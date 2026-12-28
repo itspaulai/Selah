@@ -3,7 +3,7 @@
     <string name="bible_full_card_subtitle">Lee sin conexión · 6 traducciones</string>
     <string name="bible_options">Opciones</string>
     <string name="bible_options_title">Lectura y ediciones</string>
-    <string name="bible_options_subtitle">100% sin conexión · elige una traducción o gestiona datos</string>
+    <string name="bible_options_subtitle" formatted="false">100% sin conexión · elige una traducción o gestiona datos</string>
     <string name="bible_section_editions">Ediciones bíblicas</string>
     <string name="bible_section_brackets">Corchetes editoriales</string>
     <string name="bible_section_import_backup">Importación y respaldo</string>
@@ -35,7 +35,6 @@
     <string name="bible_brackets_short_marks">Sin marcas</string>
     <string name="bible_brackets_short_content">Ocultar</string>
     <string name="bible_search">Buscar libros y versículos</string>
-    <string name="bible_chapter_number">Capítulo %1$d</string>
     <string name="bible_chapters_count">%1$d capítulos</string>
     <string name="bible_chapter_short">Cap. %1$d</string>
     <string name="bible_books_count">%1$d libros</string>

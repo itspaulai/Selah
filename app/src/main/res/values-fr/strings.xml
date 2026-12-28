@@ -145,6 +145,6 @@
 
     <!-- About / Privacy -->
     <string name="about_title">À propos de Selah</string>
-    <string name="about_body">Selah est une application biblique quotidienne, calme et open source, conçue pour la confidentialité et la sérénité.\n\n• 100 % hors ligne — aucune autorisation Internet requise\n• Aucun compte, aucun suivi, aucune publicité\n• Traductions du domaine public : Louis Segond 1910 (LSG), Библия 1940 (ББ40), World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) et Bible in Basic English (BBE)\n• Mise à jour quotidienne automatique du widget aux couleurs Material You</string>
+    <string name="about_body" formatted="false">Selah est une application biblique quotidienne, calme et open source, conçue pour la confidentialité et la sérénité.\n\n• 100 % hors ligne — aucune autorisation Internet requise\n• Aucun compte, aucun suivi, aucune publicité\n• Traductions du domaine public : Louis Segond 1910 (LSG), Библия 1940 (ББ40), World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) et Bible in Basic English (BBE)\n• Mise à jour quotidienne automatique du widget aux couleurs Material You</string>
     <string name="action_close">Fermer</string>
 </resources>
