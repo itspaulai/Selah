@@ -1,19 +1,38 @@
 package com.example.offline
 
+import androidx.annotation.StringRes
 import com.example.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
-internal enum class OfflineEdition(val asset: String, val titleRes: Int) {
-    ENGLISH("en", R.string.bible_edition_en), RUSSIAN("ru", R.string.bible_edition_ru),
-    SPANISH("es", R.string.bible_edition_es), FRENCH("fr", R.string.bible_edition_fr),
-    IMPORTED("custom", R.string.bible_edition_imported)
+internal enum class OfflineEdition(
+    val asset: String,
+    val shortCode: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
+    val usesWesternVersification: Boolean = true,
+    val usesCyrillicScript: Boolean = false
+) {
+    ENGLISH("en", "KJV", R.string.bible_edition_en, R.string.bible_edition_en_desc),
+    FRENCH_SBL("fr", "SBL", R.string.bible_edition_fr, R.string.bible_edition_fr_desc),
+    FRENCH_LSG("fr_lsg", "LSG", R.string.bible_edition_fr_lsg, R.string.bible_edition_fr_lsg_desc),
+    SPANISH("es", "RV09", R.string.bible_edition_es, R.string.bible_edition_es_desc),
+    RUSSIAN("ru", "SYN", R.string.bible_edition_ru, R.string.bible_edition_ru_desc, usesWesternVersification = false, usesCyrillicScript = true),
+    IMPORTED("custom", "USFM", R.string.bible_edition_imported, R.string.bible_edition_imported_desc, usesWesternVersification = false)
 }
 
-internal enum class CanonFilter(val titleRes: Int) {
-    ALL(R.string.bible_canon_all), ORTHODOX(R.string.bible_canon_orthodox),
-    PROTESTANT(R.string.bible_canon_protestant), EXTRA(R.string.bible_canon_extra);
+internal enum class BookSection(@StringRes val titleRes: Int) {
+    OLD_TESTAMENT(R.string.bible_section_ot),
+    DEUTEROCANON(R.string.bible_section_dc),
+    NEW_TESTAMENT(R.string.bible_section_nt)
+}
+
+internal enum class CanonFilter(@StringRes val titleRes: Int) {
+    ALL(R.string.bible_canon_all),
+    PROTESTANT(R.string.bible_canon_protestant),
+    ORTHODOX(R.string.bible_canon_orthodox),
+    EXTRA(R.string.bible_canon_extra);
 
     fun includes(book: OfflineBook): Boolean = when (this) {
         ALL -> true
@@ -24,11 +43,19 @@ internal enum class CanonFilter(val titleRes: Int) {
 }
 
 // Slovo's navigation groups; they do not redefine the contents of any edition.
-private val common66 = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH " +
+private val otBooks = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH " +
     "EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP " +
-    "HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB " +
+    "HAG ZEC MAL").split(' ').toSet()
+private val ntBooks = ("MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB " +
     "JAS 1PE 2PE 1JN 2JN 3JN JUD REV").split(' ').toSet()
+private val common66 = otBooks + ntBooks
 private val orthodoxAdditional11 = "1ES TOB JDT WIS SIR LJE BAR 1MA 2MA 3MA 2ES".split(' ').toSet()
+
+internal fun sectionOfBook(book: OfflineBook): BookSection = when (book.id) {
+    in otBooks -> BookSection.OLD_TESTAMENT
+    in ntBooks -> BookSection.NEW_TESTAMENT
+    else -> BookSection.DEUTEROCANON
+}
 
 internal data class OfflineVerse(val number: String, val text: String)
 internal data class OfflineChapter(val number: Int, val verses: List<OfflineVerse>)
@@ -36,8 +63,8 @@ internal data class OfflineBook(val id: String, val title: String, val chapters:
 internal data class OfflineHit(val book: OfflineBook, val chapter: OfflineChapter, val verse: OfflineVerse)
 
 internal class OfflineBible(val edition: OfflineEdition, val books: List<OfflineBook>, numbering: Map<String, String> = emptyMap()) {
-    // Slovo stores favorites in Synodal versification. It uses this table for both KJV and RV1909.
-    private val toSynodal = if (edition == OfflineEdition.ENGLISH || edition == OfflineEdition.SPANISH || edition == OfflineEdition.FRENCH) {
+    // Slovo stores favorites in Synodal versification. Western-numbered editions share this table.
+    private val toSynodal = if (edition.usesWesternVersification) {
         numbering.entries.associate { (synodal, western) -> western to synodal }
     } else emptyMap()
 
@@ -94,7 +121,7 @@ internal object OfflineBibleFormat {
 }
 
 internal object OfflineFavoritesFormat {
-    private val reference = Regex("(?:bible|usfm|en|es|fr):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
+    private val reference = Regex("(?:bible|usfm|en|es|fr|fr_lsg):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
 
     fun export(ids: Set<String>): String = JSONObject().put("format", "slovo-favorites").put("version", 1)
         .put("favorites", JSONArray(ids.sorted().map { id ->

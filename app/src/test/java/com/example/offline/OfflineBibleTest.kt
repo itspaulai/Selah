@@ -29,17 +29,30 @@ class OfflineBibleTest {
             val ids = bible.books.flatMap { b -> b.chapters.flatMap { c -> c.verses.map { bible.favoriteId(b, c, it) } } }
             assertEquals(ids.size, ids.toSet().size)
         }
-        val french = repository.load(OfflineEdition.FRENCH)
-        assertEquals(81, french.books.size)
-        assertEquals(76, french.books.count(CanonFilter.ORTHODOX::includes))
-        assertEquals(66, french.books.count(CanonFilter.PROTESTANT::includes))
-        assertEquals(listOf("ESG", "MAN", "PS2", "4MA", "DAG"), french.books.filter(CanonFilter.EXTRA::includes).map { it.id })
-        val frPsalm = french.books.first { it.id == "PSA" }
+        val frenchSbl = repository.load(OfflineEdition.FRENCH_SBL)
+        assertEquals(81, frenchSbl.books.size)
+        assertEquals(76, frenchSbl.books.count(CanonFilter.ORTHODOX::includes))
+        assertEquals(66, frenchSbl.books.count(CanonFilter.PROTESTANT::includes))
+        assertEquals(listOf("ESG", "MAN", "PS2", "4MA", "DAG"), frenchSbl.books.filter(CanonFilter.EXTRA::includes).map { it.id })
+        val frPsalm = frenchSbl.books.first { it.id == "PSA" }
         val frChapter = frPsalm.chapters.first { it.number == 23 }
-        assertEquals("bible:PSA:22:1", french.favoriteId(frPsalm, frChapter, frChapter.verses.first()))
-        val frIds = french.books.flatMap { b -> b.chapters.flatMap { c -> c.verses.map { french.favoriteId(b, c, it) } } }
+        assertEquals("bible:PSA:22:1", frenchSbl.favoriteId(frPsalm, frChapter, frChapter.verses.first()))
+        val frIds = frenchSbl.books.flatMap { b -> b.chapters.flatMap { c -> c.verses.map { frenchSbl.favoriteId(b, c, it) } } }
         assertEquals(frIds.size, frIds.toSet().size)
-        assertTrue(french.search("Le SEIGNEUR est mon berger", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "PSA" })
+        assertTrue(frenchSbl.search("Le SEIGNEUR est mon berger", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "PSA" })
+
+        val frenchLsg = repository.load(OfflineEdition.FRENCH_LSG)
+        assertEquals(66, frenchLsg.books.size)
+        assertEquals(66, frenchLsg.books.count(CanonFilter.PROTESTANT::includes))
+        assertTrue(frenchLsg.books.none(CanonFilter.EXTRA::includes))
+        val lsgPsalm = frenchLsg.books.first { it.id == "PSA" }
+        assertEquals("Psaumes", lsgPsalm.title)
+        val lsgChapter = lsgPsalm.chapters.first { it.number == 23 }
+        assertEquals("bible:PSA:22:1", frenchLsg.favoriteId(lsgPsalm, lsgChapter, lsgChapter.verses.first()))
+        val lsgIds = frenchLsg.books.flatMap { b -> b.chapters.flatMap { c -> c.verses.map { frenchLsg.favoriteId(b, c, it) } } }
+        assertEquals(lsgIds.size, lsgIds.toSet().size)
+        assertTrue(frenchLsg.search("L’Éternel est mon berger", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "PSA" })
+
         assertTrue(russian.search("В начале сотворил", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "GEN" })
     }
 
@@ -78,9 +91,9 @@ class OfflineBibleTest {
     }
 
     @Test fun importsAndExportsSlovoFavoritesWithoutNonBibleItems() {
-        val raw = """{"format":"slovo-favorites","version":1,"favorites":[{"book":"psa","chapter":22,"verse":"1"},{"id":"prayer:example"},{"book":"PSA","chapter":22,"verse":"1"}]}"""
+        val raw = """{"format":"slovo-favorites","version":1,"favorites":[{"book":"psa","chapter":22,"verse":"1"},{"id":"prayer:example"},{"book":"PSA","chapter":22,"verse":"1"},{"id":"fr_lsg:PSA:23:1"},{"id":"fr:PSA:23:1"}]}"""
         val ids = OfflineFavoritesFormat.import(raw)
-        assertEquals(setOf("bible:PSA:22:1"), ids)
+        assertEquals(setOf("bible:PSA:22:1", "fr_lsg:PSA:23:1", "fr:PSA:23:1"), ids)
         assertEquals(ids, OfflineFavoritesFormat.import(OfflineFavoritesFormat.export(ids)))
     }
 

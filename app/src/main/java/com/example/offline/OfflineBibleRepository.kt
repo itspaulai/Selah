@@ -18,7 +18,7 @@ internal class OfflineBibleRepository(private val context: Context) {
         } else asset(edition.asset)
         val books = OfflineBibleFormat.decode(raw)
         require(books.isNotEmpty())
-        return OfflineBible(edition, books, if (edition == OfflineEdition.RUSSIAN || edition == OfflineEdition.IMPORTED) emptyMap() else numbering)
+        return OfflineBible(edition, books, if (!edition.usesWesternVersification) emptyMap() else numbering)
     }
 
     fun importUsfm(uri: Uri): OfflineBible {

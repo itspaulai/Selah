@@ -211,7 +211,22 @@ private fun SelahApp(
 
     val activeReaderVerse = uiState.activeReaderVerse
     if (showOfflineBible && activeReaderVerse == null) {
-        OfflineBibleScreen(offlineBibleViewModel, uiState.preferences) { showOfflineBible = false }
+        OfflineBibleScreen(
+            viewModel = offlineBibleViewModel,
+            preferences = uiState.preferences,
+            onCopyText = { text ->
+                val clipboard = activityContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Bible Verse", text))
+            },
+            onShareText = { text ->
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
+                activityContext.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
+            },
+            onClose = { showOfflineBible = false }
+        )
     } else if (activeReaderVerse != null) {
         ChapterReaderScreen(
             verse = activeReaderVerse,

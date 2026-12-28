@@ -31,7 +31,7 @@ internal class OfflineBibleViewModel(app: Application) : AndroidViewModel(app) {
                 val initial = OfflineEdition.entries.firstOrNull { it.asset == saved } ?: when (language) {
                     "ru" -> OfflineEdition.RUSSIAN
                     "es" -> OfflineEdition.SPANISH
-                    "fr" -> OfflineEdition.FRENCH
+                    "fr" -> OfflineEdition.FRENCH_SBL
                     else -> OfflineEdition.ENGLISH
                 }
                 load(if (initial == OfflineEdition.IMPORTED && !source.hasImported) OfflineEdition.ENGLISH else initial)

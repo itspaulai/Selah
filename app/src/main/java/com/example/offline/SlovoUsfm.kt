@@ -37,15 +37,18 @@ internal object SlovoUsfm {
             // Bound even ignored members: closeEntry() would otherwise inflate them unbounded.
             val name = entry.name.replace('\\', '/').lowercase(Locale.ROOT)
             val isText = !entry.isDirectory && name.substringAfterLast('.') in setOf("usfm", "sfm", "txt")
-            val bytes = readBounded(zip, minOf(MAX_ENTRY, remaining), keep = isText)
+            if (!isText) {
+                remaining -= skipBounded(zip, minOf(MAX_ENTRY, remaining))
+                zip.closeEntry()
+                continue
+            }
+            val bytes = readBounded(zip, minOf(MAX_ENTRY, remaining))
             remaining -= bytes.size
-            if (isText) {
-                val path = "/$name"
-                when {
-                    "/rst78/" in path -> preferred.addAll(parse(bytes.toString(Charsets.UTF_8)))
-                    "/rst66/" in path || "/rst81/" in path -> Unit
-                    else -> other.addAll(parse(bytes.toString(Charsets.UTF_8)))
-                }
+            val path = "/$name"
+            when {
+                "/rst78/" in path -> preferred.addAll(parse(bytes.toString(Charsets.UTF_8)))
+                "/rst66/" in path || "/rst81/" in path -> Unit
+                else -> other.addAll(parse(bytes.toString(Charsets.UTF_8)))
             }
             zip.closeEntry()
         }
@@ -106,5 +109,17 @@ internal object SlovoUsfm {
             if (keep) output.write(buffer, 0, count)
         }
         return if (keep) output.toByteArray() else ByteArray(total)
+    }
+
+    private fun skipBounded(input: InputStream, max: Int): Int {
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            total += count
+            require(total <= max) { "Input exceeds the size limit" }
+        }
+        return total
     }
 }
