@@ -1,6 +1,6 @@
 <resources>
     <string name="bible_full_title">Bible complète</string>
-    <string name="bible_full_card_subtitle">Lire hors ligne · 5 traductions</string>
+    <string name="bible_full_card_subtitle">Lire hors ligne · 6 traductions</string>
     <string name="bible_options">Options</string>
     <string name="bible_options_title">Lecture et éditions</string>
     <string name="bible_options_subtitle">100 % hors ligne · choisissez une traduction ou gérez vos données</string>
@@ -16,6 +16,8 @@
     <string name="bible_edition_fr_desc">Français moderne (brouillon) · 81 livres · Domaine\u00A0public</string>
     <string name="bible_edition_fr_lsg">Louis Segond 1910</string>
     <string name="bible_edition_fr_lsg_desc">Français classique · 66 livres · Domaine\u00A0public</string>
+    <string name="bible_edition_bg">Bible bulgare 1940</string>
+    <string name="bible_edition_bg_desc">Bulgare protestant · 66 livres · Domaine\u00A0public</string>
     <string name="bible_edition_es">Reina-Valera 1909</string>
     <string name="bible_edition_es_desc">Espagnol classique · 66 livres · Domaine\u00A0public</string>
     <string name="bible_edition_ru">Bible synodale</string>

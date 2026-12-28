@@ -32,6 +32,7 @@ internal class OfflineBibleViewModel(app: Application) : AndroidViewModel(app) {
                     "ru" -> OfflineEdition.RUSSIAN
                     "es" -> OfflineEdition.SPANISH
                     "fr" -> OfflineEdition.FRENCH_SBL
+                    "bg" -> OfflineEdition.BULGARIAN
                     else -> OfflineEdition.ENGLISH
                 }
                 load(if (initial == OfflineEdition.IMPORTED && !source.hasImported) OfflineEdition.ENGLISH else initial)

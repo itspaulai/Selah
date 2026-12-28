@@ -1,6 +1,6 @@
 <resources>
     <string name="bible_full_title">Full Bible</string>
-    <string name="bible_full_card_subtitle">Read every book offline · 5 translations</string>
+    <string name="bible_full_card_subtitle">Read every book offline · 6 translations</string>
     <string name="bible_options">Options</string>
     <string name="bible_options_title">Reader &amp; editions</string>
     <string name="bible_options_subtitle">100% offline · choose a translation or manage data</string>
@@ -16,6 +16,8 @@
     <string name="bible_edition_fr_desc">Modern French (draft) · 81 books · Public Domain</string>
     <string name="bible_edition_fr_lsg">Louis Segond 1910</string>
     <string name="bible_edition_fr_lsg_desc">Classic French · 66 books · Public Domain</string>
+    <string name="bible_edition_bg">Bulgarian Bible 1940</string>
+    <string name="bible_edition_bg_desc">Protestant Bulgarian · 66 books · Public Domain</string>
     <string name="bible_edition_es">Reina-Valera 1909</string>
     <string name="bible_edition_es_desc">Classic Spanish · 66 books · Public Domain</string>
     <string name="bible_edition_ru">Synodal Bible</string>

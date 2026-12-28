@@ -17,6 +17,7 @@ internal enum class OfflineEdition(
     ENGLISH("en", "KJV", R.string.bible_edition_en, R.string.bible_edition_en_desc),
     FRENCH_SBL("fr", "SBL", R.string.bible_edition_fr, R.string.bible_edition_fr_desc),
     FRENCH_LSG("fr_lsg", "LSG", R.string.bible_edition_fr_lsg, R.string.bible_edition_fr_lsg_desc),
+    BULGARIAN("bg", "ББ40", R.string.bible_edition_bg, R.string.bible_edition_bg_desc, usesWesternVersification = true, usesCyrillicScript = true),
     SPANISH("es", "RV09", R.string.bible_edition_es, R.string.bible_edition_es_desc),
     RUSSIAN("ru", "SYN", R.string.bible_edition_ru, R.string.bible_edition_ru_desc, usesWesternVersification = false, usesCyrillicScript = true),
     IMPORTED("custom", "USFM", R.string.bible_edition_imported, R.string.bible_edition_imported_desc, usesWesternVersification = false)
@@ -121,7 +122,7 @@ internal object OfflineBibleFormat {
 }
 
 internal object OfflineFavoritesFormat {
-    private val reference = Regex("(?:bible|usfm|en|es|fr|fr_lsg):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
+    private val reference = Regex("(?:bible|usfm|en|es|fr|fr_lsg|bg):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
 
     fun export(ids: Set<String>): String = JSONObject().put("format", "slovo-favorites").put("version", 1)
         .put("favorites", JSONArray(ids.sorted().map { id ->

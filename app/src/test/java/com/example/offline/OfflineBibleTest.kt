@@ -53,6 +53,18 @@ class OfflineBibleTest {
         assertEquals(lsgIds.size, lsgIds.toSet().size)
         assertTrue(frenchLsg.search("L’Éternel est mon berger", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "PSA" })
 
+        val bulgarian = repository.load(OfflineEdition.BULGARIAN)
+        assertEquals(66, bulgarian.books.size)
+        assertEquals(66, bulgarian.books.count(CanonFilter.PROTESTANT::includes))
+        assertTrue(bulgarian.books.none(CanonFilter.EXTRA::includes))
+        val bgPsalm = bulgarian.books.first { it.id == "PSA" }
+        assertEquals("Псалми", bgPsalm.title)
+        val bgChapter = bgPsalm.chapters.first { it.number == 23 }
+        assertEquals("bible:PSA:22:1", bulgarian.favoriteId(bgPsalm, bgChapter, bgChapter.verses.first()))
+        val bgIds = bulgarian.books.flatMap { b -> b.chapters.flatMap { c -> c.verses.map { bulgarian.favoriteId(b, c, it) } } }
+        assertEquals(bgIds.size, bgIds.toSet().size)
+        assertTrue(bulgarian.search("Господ е Пастир мой", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "PSA" })
+
         assertTrue(russian.search("В начале сотворил", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "GEN" })
     }
 
@@ -91,9 +103,9 @@ class OfflineBibleTest {
     }
 
     @Test fun importsAndExportsSlovoFavoritesWithoutNonBibleItems() {
-        val raw = """{"format":"slovo-favorites","version":1,"favorites":[{"book":"psa","chapter":22,"verse":"1"},{"id":"prayer:example"},{"book":"PSA","chapter":22,"verse":"1"},{"id":"fr_lsg:PSA:23:1"},{"id":"fr:PSA:23:1"}]}"""
+        val raw = """{"format":"slovo-favorites","version":1,"favorites":[{"book":"psa","chapter":22,"verse":"1"},{"id":"prayer:example"},{"book":"PSA","chapter":22,"verse":"1"},{"id":"fr_lsg:PSA:23:1"},{"id":"fr:PSA:23:1"},{"id":"bg:PSA:23:1"}]}"""
         val ids = OfflineFavoritesFormat.import(raw)
-        assertEquals(setOf("bible:PSA:22:1", "fr_lsg:PSA:23:1", "fr:PSA:23:1"), ids)
+        assertEquals(setOf("bible:PSA:22:1", "fr_lsg:PSA:23:1", "fr:PSA:23:1", "bg:PSA:23:1"), ids)
         assertEquals(ids, OfflineFavoritesFormat.import(OfflineFavoritesFormat.export(ids)))
     }
 

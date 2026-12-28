@@ -1,6 +1,6 @@
 <resources>
     <string name="bible_full_title">Biblia completa</string>
-    <string name="bible_full_card_subtitle">Lee sin conexión · 5 traducciones</string>
+    <string name="bible_full_card_subtitle">Lee sin conexión · 6 traducciones</string>
     <string name="bible_options">Opciones</string>
     <string name="bible_options_title">Lectura y ediciones</string>
     <string name="bible_options_subtitle">100% sin conexión · elige una traducción o gestiona datos</string>
@@ -16,6 +16,8 @@
     <string name="bible_edition_fr_desc">Francés moderno (borrador) · 81 libros · Dominio público</string>
     <string name="bible_edition_fr_lsg">Louis Segond 1910</string>
     <string name="bible_edition_fr_lsg_desc">Francés clásico · 66 libros · Dominio público</string>
+    <string name="bible_edition_bg">Biblia búlgara 1940</string>
+    <string name="bible_edition_bg_desc">Búlgaro protestante · 66 libros · Dominio público</string>
     <string name="bible_edition_es">Reina-Valera 1909</string>
     <string name="bible_edition_es_desc">Español clásico · 66 libros · Dominio público</string>
     <string name="bible_edition_ru">Biblia sinodal</string>
