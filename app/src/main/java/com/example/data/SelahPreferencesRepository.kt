@@ -17,6 +17,7 @@ import com.example.model.WidgetFontStyle
 import com.example.model.WidgetShape
 import com.example.model.WidgetSize
 import com.example.model.WidgetTextScale
+import com.example.offline.BibleBracketMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -36,6 +37,9 @@ class SelahPreferencesRepository(private val context: Context) {
         val WIDGET_FONT_STYLE = stringPreferencesKey("widget_font_style_v2")
         val WIDGET_TEXT_SCALE = stringPreferencesKey("widget_text_scale")
         val APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
+        val BIBLE_BRACKETS = stringPreferencesKey("bible_bracket_mode")
+        val OFFLINE_EDITION = stringPreferencesKey("offline_bible_edition")
+        val OFFLINE_FAVORITES = stringSetPreferencesKey("offline_bible_favorites")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val WIDGET_PREVIEW_SIZE = stringPreferencesKey("widget_preview_size")
     }
@@ -52,7 +56,10 @@ class SelahPreferencesRepository(private val context: Context) {
             widgetTextScale = WidgetTextScale.fromId(prefs[Keys.WIDGET_TEXT_SCALE]),
             appThemeMode = AppThemeMode.fromId(prefs[Keys.APP_THEME_MODE]),
             useDynamicColor = prefs[Keys.USE_DYNAMIC_COLOR] ?: true,
-            lastPreviewSize = WidgetSize.fromId(prefs[Keys.WIDGET_PREVIEW_SIZE])
+            lastPreviewSize = WidgetSize.fromId(prefs[Keys.WIDGET_PREVIEW_SIZE]),
+            bibleBracketMode = BibleBracketMode.fromId(prefs[Keys.BIBLE_BRACKETS]),
+            offlineBibleEdition = prefs[Keys.OFFLINE_EDITION],
+            offlineFavoriteIds = prefs[Keys.OFFLINE_FAVORITES].orEmpty()
         )
     }
 
@@ -108,6 +115,28 @@ class SelahPreferencesRepository(private val context: Context) {
 
     suspend fun setAppThemeMode(mode: AppThemeMode) {
         context.selahDataStore.edit { it[Keys.APP_THEME_MODE] = mode.id }
+    }
+
+    suspend fun setBibleBracketMode(mode: BibleBracketMode) {
+        context.selahDataStore.edit { it[Keys.BIBLE_BRACKETS] = mode.name }
+    }
+
+    suspend fun setOfflineBibleEdition(edition: String) {
+        context.selahDataStore.edit { it[Keys.OFFLINE_EDITION] = edition }
+    }
+
+    suspend fun toggleOfflineFavorite(id: String) {
+        context.selahDataStore.edit { prefs ->
+            val ids = prefs[Keys.OFFLINE_FAVORITES].orEmpty().toMutableSet()
+            if (!ids.add(id)) ids.remove(id)
+            prefs[Keys.OFFLINE_FAVORITES] = ids
+        }
+    }
+
+    suspend fun mergeOfflineFavorites(ids: Set<String>) {
+        context.selahDataStore.edit { prefs ->
+            prefs[Keys.OFFLINE_FAVORITES] = prefs[Keys.OFFLINE_FAVORITES].orEmpty() + ids
+        }
     }
 
     suspend fun setUseDynamicColor(enabled: Boolean) {

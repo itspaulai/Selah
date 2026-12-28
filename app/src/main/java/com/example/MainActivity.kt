@@ -57,6 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.BibleTranslation
 import com.example.model.DailyVerse
 import com.example.model.WidgetSize
+import com.example.offline.OfflineBibleScreen
+import com.example.offline.OfflineBibleViewModel
 import com.example.ui.SelahViewModel
 import com.example.ui.components.AboutSelahDialog
 import com.example.ui.components.TranslationPickerSheet
@@ -71,6 +73,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val viewModel: SelahViewModel by viewModels()
+    private val offlineBibleViewModel: OfflineBibleViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +102,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     SelahApp(
                         viewModel = viewModel,
+                        offlineBibleViewModel = offlineBibleViewModel,
                         activityContext = this@MainActivity
                     )
                 }
@@ -159,6 +163,7 @@ private enum class SelahDestination(
 @Composable
 private fun SelahApp(
     viewModel: SelahViewModel,
+    offlineBibleViewModel: OfflineBibleViewModel,
     activityContext: Context
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -166,6 +171,7 @@ private fun SelahApp(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var currentTab by rememberSaveable { mutableStateOf(SelahDestination.TODAY) }
+    var showOfflineBible by rememberSaveable { mutableStateOf(false) }
     var showTranslationSheet by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
 
@@ -177,13 +183,13 @@ private fun SelahApp(
 
     fun copyVerseToClipboard(verse: DailyVerse, translation: BibleTranslation) {
         val clipboard = activityContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val formatted = "\"${verse.textFor(translation)}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
+        val formatted = "\"${uiState.preferences.bibleBracketMode.apply(verse.textFor(translation))}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
         clipboard?.setPrimaryClip(ClipData.newPlainText("Daily Bible Verse", formatted))
         scope.launch { snackbarHostState.showSnackbar(copiedMsg) }
     }
 
     fun shareVerse(verse: DailyVerse, translation: BibleTranslation) {
-        val formatted = "\"${verse.textFor(translation)}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
+        val formatted = "\"${uiState.preferences.bibleBracketMode.apply(verse.textFor(translation))}\"\n— ${verse.referenceFor(translation)} (${translation.code})"
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, formatted)
@@ -200,11 +206,14 @@ private fun SelahApp(
     }
 
     val activeReaderVerse = uiState.activeReaderVerse
-    if (activeReaderVerse != null) {
+    if (showOfflineBible && activeReaderVerse == null) {
+        OfflineBibleScreen(offlineBibleViewModel, uiState.preferences) { showOfflineBible = false }
+    } else if (activeReaderVerse != null) {
         ChapterReaderScreen(
             verse = activeReaderVerse,
             translation = uiState.preferences.translation,
             appLanguage = uiState.preferences.appLanguage,
+            bracketMode = uiState.preferences.bibleBracketMode,
             isFavorite = activeReaderVerse.id in uiState.preferences.favoriteVerseIds,
             onBack = { viewModel.closeReader() },
             onOpenTranslationPicker = { showTranslationSheet = true },
@@ -327,6 +336,7 @@ private fun SelahApp(
                                     onSearchQueryChange = viewModel::updateSearchQuery,
                                     onSelectFilter = viewModel::selectLibraryFilter,
                                     onSelectTheme = viewModel::selectThemeFilter,
+                                    onOpenOfflineBible = { showOfflineBible = true },
                                     onOpenVerse = { viewModel.openReader(it) },
                                     onToggleFavorite = { toggleFavoriteWithFeedback(it) }
                                 )

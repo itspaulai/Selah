@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ import com.example.model.AppLanguage
 import com.example.model.BibleTranslation
 import com.example.model.DailyVerse
 import com.example.model.VerseTheme
+import com.example.offline.BibleBracketMode
 import com.example.ui.LibraryFilter
 import com.example.ui.SelahUiState
 import com.example.ui.theme.bodySansFontFamily
@@ -60,6 +62,7 @@ fun LibraryScreen(
     onSearchQueryChange: (String) -> Unit,
     onSelectFilter: (LibraryFilter) -> Unit,
     onSelectTheme: (VerseTheme) -> Unit,
+    onOpenOfflineBible: () -> Unit,
     onOpenVerse: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -88,6 +91,10 @@ fun LibraryScreen(
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
+
+                TextButton(onClick = onOpenOfflineBible, modifier = Modifier.testTag("library_open_offline_bible")) {
+                    Text(stringResource(R.string.bible_full_title))
+                }
 
                 OutlinedTextField(
                     value = uiState.searchQuery,
@@ -200,6 +207,7 @@ fun LibraryScreen(
                             verse = verse,
                             translation = uiState.preferences.translation,
                             appLanguage = uiState.preferences.appLanguage,
+                            bracketMode = uiState.preferences.bibleBracketMode,
                             isToday = verse.id == uiState.todayVerse.id,
                             isFavorite = verse.id in uiState.preferences.favoriteVerseIds,
                             onClick = { onOpenVerse(verse.id) },
@@ -218,6 +226,7 @@ private fun VerseLibraryCard(
     verse: DailyVerse,
     translation: BibleTranslation,
     appLanguage: AppLanguage,
+    bracketMode: BibleBracketMode,
     isToday: Boolean,
     isFavorite: Boolean,
     onClick: () -> Unit,
@@ -317,7 +326,7 @@ private fun VerseLibraryCard(
             }
 
             Text(
-                text = verse.textFor(translation),
+                text = bracketMode.apply(verse.textFor(translation)),
                 fontFamily = editorialSerifFontFamily(translation.language),
                 fontSize = 18.sp,
                 lineHeight = 27.sp,

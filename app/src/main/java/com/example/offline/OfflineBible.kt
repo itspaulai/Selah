@@ -1,0 +1,116 @@
+package com.example.offline
+
+import com.example.R
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+
+internal enum class OfflineEdition(val asset: String, val titleRes: Int) {
+    ENGLISH("en", R.string.bible_edition_en), RUSSIAN("ru", R.string.bible_edition_ru),
+    SPANISH("es", R.string.bible_edition_es), IMPORTED("custom", R.string.bible_edition_imported)
+}
+
+internal enum class CanonFilter(val titleRes: Int) {
+    ALL(R.string.bible_canon_all), ORTHODOX(R.string.bible_canon_orthodox),
+    PROTESTANT(R.string.bible_canon_protestant), EXTRA(R.string.bible_canon_extra);
+
+    fun includes(book: OfflineBook): Boolean = when (this) {
+        ALL -> true
+        ORTHODOX -> book.id in common66 || book.id in orthodoxAdditional11
+        PROTESTANT -> book.id in common66
+        EXTRA -> book.id !in common66 && book.id !in orthodoxAdditional11
+    }
+}
+
+// Slovo's navigation groups; they do not redefine the contents of any edition.
+private val common66 = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH " +
+    "EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP " +
+    "HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB " +
+    "JAS 1PE 2PE 1JN 2JN 3JN JUD REV").split(' ').toSet()
+private val orthodoxAdditional11 = "1ES TOB JDT WIS SIR LJE BAR 1MA 2MA 3MA 2ES".split(' ').toSet()
+
+internal data class OfflineVerse(val number: String, val text: String)
+internal data class OfflineChapter(val number: Int, val verses: List<OfflineVerse>)
+internal data class OfflineBook(val id: String, val title: String, val chapters: List<OfflineChapter>)
+internal data class OfflineHit(val book: OfflineBook, val chapter: OfflineChapter, val verse: OfflineVerse)
+
+internal class OfflineBible(val edition: OfflineEdition, val books: List<OfflineBook>, numbering: Map<String, String> = emptyMap()) {
+    // Slovo stores favorites in Synodal versification. It uses this table for both KJV and RV1909.
+    private val toSynodal = if (edition == OfflineEdition.ENGLISH || edition == OfflineEdition.SPANISH) {
+        numbering.entries.associate { (synodal, western) -> western to synodal }
+    } else emptyMap()
+
+    private val mappedSynodal = toSynodal.values.toHashSet()
+
+    fun favoriteId(book: OfflineBook, chapter: OfflineChapter, verse: OfflineVerse): String {
+        val ref = "${book.id}:${chapter.number}:${verse.number}"
+        // Imported USFM may use any versification, so never merge its IDs with bundled editions.
+        if (edition == OfflineEdition.IMPORTED) return "usfm:$ref"
+        val synodal = toSynodal[ref] ?: ref
+        // Prevent a mapped and an unmapped verse from sharing a key within the same edition.
+        return if (ref !in toSynodal && ref in mappedSynodal) "${edition.asset}:$ref" else "bible:$synodal"
+    }
+
+    fun saved(ids: Set<String>): Sequence<OfflineHit> = matches { book, chapter, verse ->
+        favoriteId(book, chapter, verse) in ids
+    }
+
+    fun search(query: String, canon: CanonFilter, brackets: BibleBracketMode, limit: Int = 150): List<OfflineHit> {
+        val needle = query.trim()
+        if (needle.length < 2) return emptyList()
+        return matches { book, _, verse ->
+            canon.includes(book) && brackets.apply(verse.text).contains(needle, ignoreCase = true)
+        }.take(limit).toList()
+    }
+
+    private fun matches(predicate: (OfflineBook, OfflineChapter, OfflineVerse) -> Boolean): Sequence<OfflineHit> = sequence {
+        for (book in books) for (chapter in book.chapters) for (verse in chapter.verses) {
+            if (predicate(book, chapter, verse)) yield(OfflineHit(book, chapter, verse))
+        }
+    }
+}
+
+internal object OfflineBibleFormat {
+    fun decode(raw: String): List<OfflineBook> = JSONArray(raw).mapObjects { book ->
+        OfflineBook(book.getString("id"), book.getString("name"), book.getJSONArray("chapters").mapObjects { chapter ->
+            OfflineChapter(chapter.getInt("n"), chapter.getJSONArray("v").mapObjects { verse ->
+                OfflineVerse(verse.getString("n"), verse.getString("t"))
+            })
+        })
+    }
+
+    fun encode(books: List<OfflineBook>): String = JSONArray(books.map { book ->
+        JSONObject().put("id", book.id).put("name", book.title).put("chapters", JSONArray(book.chapters.map { chapter ->
+            JSONObject().put("n", chapter.number).put("v", JSONArray(chapter.verses.map { verse ->
+                JSONObject().put("n", verse.number).put("t", verse.text)
+            }))
+        }))
+    }).toString()
+
+    fun numbering(raw: String): Map<String, String> = JSONObject(raw).let { obj ->
+        obj.keys().asSequence().associateWith(obj::getString)
+    }
+}
+
+internal object OfflineFavoritesFormat {
+    private val reference = Regex("(?:bible|usfm|en|es):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
+
+    fun export(ids: Set<String>): String = JSONObject().put("format", "slovo-favorites").put("version", 1)
+        .put("favorites", JSONArray(ids.sorted().map { id ->
+            val parts = id.split(':')
+            if (parts[0] == "bible") JSONObject().put("book", parts[1]).put("chapter", parts[2].toInt()).put("verse", parts[3])
+            else JSONObject().put("id", id)
+        })).toString(2)
+
+    fun import(raw: String): Set<String> {
+        val root = JSONObject(raw.removePrefix("\uFEFF"))
+        require(root.optString("format") == "slovo-favorites" && root.optInt("version") == 1)
+        return root.getJSONArray("favorites").mapObjects { item ->
+            if (item.has("id")) item.getString("id")
+            else "bible:${item.getString("book").uppercase(Locale.ROOT)}:${item.getInt("chapter")}:${item.getString("verse")}"
+        }.filterTo(linkedSetOf(), reference::matches)
+    }
+}
+
+private inline fun <T> JSONArray.mapObjects(transform: (JSONObject) -> T): List<T> =
+    (0 until length()).map { transform(getJSONObject(it)) }

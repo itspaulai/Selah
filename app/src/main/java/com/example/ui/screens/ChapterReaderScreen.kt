@@ -54,6 +54,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.offline.BibleBracketMode
 import com.example.model.AppLanguage
 import com.example.model.BibleTranslation
 import com.example.model.DailyVerse
@@ -72,11 +73,12 @@ fun ChapterReaderScreen(
     onToggleFavorite: () -> Unit,
     onCopyVerse: () -> Unit,
     onShareVerse: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    bracketMode: BibleBracketMode = BibleBracketMode.ORIGINAL
 ) {
     BackHandler(onBack = onBack)
 
-    val chapterVerses = verse.chapterFor(translation)
+    val chapterVerses = verse.chapterFor(translation).map { it.copy(text = bracketMode.apply(it.text)) }
     val translationSans = bodySansFontFamily(translation.language)
     val mixedSans = bodySansFontFamily(
         if (appLanguage == AppLanguage.BULGARIAN || translation.language == AppLanguage.BULGARIAN) {

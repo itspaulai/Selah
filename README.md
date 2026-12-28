@@ -181,3 +181,9 @@ Out of the box, the workflow automatically produces an installable APK right awa
 | `KEY_PASSWORD` | Your `upload` key password |
 
 Once those secrets are configured, the **Release APK** workflow automatically builds and attaches a production-signed `Selah-vX.Y.Z-release.apk`.
+
+### Full Bible reader
+
+Open **Library → Full Bible** to browse books and chapters or search the verse text. The reader works offline with the King James Version (English), the Synodal Bible (Russian, 77 books plus the Prayer of Manasseh), and Reina-Valera 1909 (Spanish). Canon filters group the books available in the active edition; they do not add books to an edition.
+
+The reader's **Options** menu accepts local USFM/SFM files and ZIPs (including the `rst78` layout), and imports or exports Bible favorites in the `slovo-favorites` v1 JSON format. It merges imported references without changing Selah's existing curated favorites. Slovo prayer and quotation favorites are skipped. The three square-bracket modes affect display and search, not the underlying texts. For the text sources and formatting, see [Full Bible data](docs/full-bible-sources.md).

@@ -67,7 +67,7 @@ data class SelahUiState(
                     verse.chapterHeading.contains(query, ignoreCase = true) ||
                     verse.chapterHeadingFor(appLang).contains(query, ignoreCase = true) ||
                     verse.theme.label.contains(query, ignoreCase = true) ||
-                    verse.textFor(preferences.translation).contains(query, ignoreCase = true)
+                    preferences.bibleBracketMode.apply(verse.textFor(preferences.translation)).contains(query, ignoreCase = true)
             }
         }
 }
