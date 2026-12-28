@@ -49,8 +49,20 @@ internal class OfflineBibleRepository(private val context: Context) {
         stream.bufferedWriter(Charsets.UTF_8).use { it.write(OfflineFavoritesFormat.export(ids)) }
     }
 
-    private fun asset(name: String): String = context.assets.open("slovo/$name.json.gz").use { raw ->
-        GZIPInputStream(raw).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    private fun asset(name: String): String {
+        val stream = try {
+            context.assets.open("slovo/$name.json")
+        } catch (_: java.io.FileNotFoundException) {
+            context.assets.open("slovo/$name.json.gz")
+        }
+        return BufferedInputStream(stream).use { input ->
+            input.mark(2)
+            val b0 = input.read()
+            val b1 = input.read()
+            input.reset()
+            val decoded = if (b0 == 0x1f && b1 == 0x8b) GZIPInputStream(input) else input
+            decoded.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }
     }
 
     private fun open(uri: Uri) = BufferedInputStream(requireNotNull(context.contentResolver.openInputStream(uri)))
