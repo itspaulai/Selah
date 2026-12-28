@@ -1,0 +1,30 @@
+<resources>
+    <string name="bible_full_title">Bible complète</string>
+    <string name="bible_options">Options</string>
+    <string name="bible_edition_en">King James Version (anglais)</string>
+    <string name="bible_edition_ru">Bible synodale (russe)</string>
+    <string name="bible_edition_es">Reina-Valera 1909 (espagnol)</string>
+    <string name="bible_edition_fr">Sainte Bible libre (français moderne)</string>
+    <string name="bible_edition_imported">Édition importée</string>
+    <string name="bible_canon_all">Tous les livres</string>
+    <string name="bible_canon_orthodox">Orthodoxe · 77</string>
+    <string name="bible_canon_protestant">Protestant · 66</string>
+    <string name="bible_canon_extra">Appendices</string>
+    <string name="bible_brackets_original">Afficher les crochets</string>
+    <string name="bible_brackets_marks">Masquer uniquement les crochets</string>
+    <string name="bible_brackets_content">Masquer les crochets et leur contenu</string>
+    <string name="bible_search">Rechercher des livres et des versets</string>
+    <string name="bible_chapter_number">Chapitre %1$d</string>
+    <string name="bible_no_results">Aucun résultat dans cette édition et ce filtre.</string>
+    <string name="bible_import_usfm">Importer USFM ou ZIP</string>
+    <string name="bible_import_done">Édition biblique importée.</string>
+    <string name="bible_import_failed">Impossible d\u2019importer ce fichier USFM ou ZIP.</string>
+    <string name="bible_load_failed">Impossible de charger l\u2019édition biblique.</string>
+    <string name="bible_favorites_import">Importer des favoris Slovo</string>
+    <string name="bible_favorites_export">Exporter les favoris bibliques</string>
+    <string name="bible_favorites_import_failed">Impossible d\u2019importer ce fichier de favoris Slovo.</string>
+    <string name="bible_favorites_export_failed">Impossible d\u2019exporter les favoris bibliques.</string>
+    <string name="bible_favorites_import_done">Favoris bibliques fusionnés.</string>
+    <string name="bible_favorites_export_done">Favoris bibliques exportés.</string>
+    <string name="bible_favorites_empty_file">Aucune référence biblique compatible trouvée.</string>
+</resources>

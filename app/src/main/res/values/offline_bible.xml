@@ -4,6 +4,7 @@
     <string name="bible_edition_en">King James Version (English)</string>
     <string name="bible_edition_ru">Synodal Bible (Russian)</string>
     <string name="bible_edition_es">Reina-Valera 1909 (Spanish)</string>
+    <string name="bible_edition_fr">Sainte Bible libre (Modern French)</string>
     <string name="bible_edition_imported">Imported edition</string>
     <string name="bible_canon_all">All books</string>
     <string name="bible_canon_orthodox">Orthodox · 77</string>

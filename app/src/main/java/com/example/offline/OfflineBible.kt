@@ -7,7 +7,8 @@ import java.util.Locale
 
 internal enum class OfflineEdition(val asset: String, val titleRes: Int) {
     ENGLISH("en", R.string.bible_edition_en), RUSSIAN("ru", R.string.bible_edition_ru),
-    SPANISH("es", R.string.bible_edition_es), IMPORTED("custom", R.string.bible_edition_imported)
+    SPANISH("es", R.string.bible_edition_es), FRENCH("fr", R.string.bible_edition_fr),
+    IMPORTED("custom", R.string.bible_edition_imported)
 }
 
 internal enum class CanonFilter(val titleRes: Int) {
@@ -36,7 +37,7 @@ internal data class OfflineHit(val book: OfflineBook, val chapter: OfflineChapte
 
 internal class OfflineBible(val edition: OfflineEdition, val books: List<OfflineBook>, numbering: Map<String, String> = emptyMap()) {
     // Slovo stores favorites in Synodal versification. It uses this table for both KJV and RV1909.
-    private val toSynodal = if (edition == OfflineEdition.ENGLISH || edition == OfflineEdition.SPANISH) {
+    private val toSynodal = if (edition == OfflineEdition.ENGLISH || edition == OfflineEdition.SPANISH || edition == OfflineEdition.FRENCH) {
         numbering.entries.associate { (synodal, western) -> western to synodal }
     } else emptyMap()
 
@@ -93,7 +94,7 @@ internal object OfflineBibleFormat {
 }
 
 internal object OfflineFavoritesFormat {
-    private val reference = Regex("(?:bible|usfm|en|es):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
+    private val reference = Regex("(?:bible|usfm|en|es|fr):[0-9A-Z]{3}:[1-9][0-9]*:[0-9]+[a-z]?(?:-[0-9]+[a-z]?)?")
 
     fun export(ids: Set<String>): String = JSONObject().put("format", "slovo-favorites").put("version", 1)
         .put("favorites", JSONArray(ids.sorted().map { id ->

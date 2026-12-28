@@ -29,6 +29,17 @@ class OfflineBibleTest {
             val ids = bible.books.flatMap { b -> b.chapters.flatMap { c -> c.verses.map { bible.favoriteId(b, c, it) } } }
             assertEquals(ids.size, ids.toSet().size)
         }
+        val french = repository.load(OfflineEdition.FRENCH)
+        assertEquals(81, french.books.size)
+        assertEquals(76, french.books.count(CanonFilter.ORTHODOX::includes))
+        assertEquals(66, french.books.count(CanonFilter.PROTESTANT::includes))
+        assertEquals(listOf("ESG", "MAN", "PS2", "4MA", "DAG"), french.books.filter(CanonFilter.EXTRA::includes).map { it.id })
+        val frPsalm = french.books.first { it.id == "PSA" }
+        val frChapter = frPsalm.chapters.first { it.number == 23 }
+        assertEquals("bible:PSA:22:1", french.favoriteId(frPsalm, frChapter, frChapter.verses.first()))
+        val frIds = french.books.flatMap { b -> b.chapters.flatMap { c -> c.verses.map { french.favoriteId(b, c, it) } } }
+        assertEquals(frIds.size, frIds.toSet().size)
+        assertTrue(french.search("Le SEIGNEUR est mon berger", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "PSA" })
         assertTrue(russian.search("В начале сотворил", CanonFilter.ALL, BibleBracketMode.ORIGINAL).any { it.book.id == "GEN" })
     }
 
