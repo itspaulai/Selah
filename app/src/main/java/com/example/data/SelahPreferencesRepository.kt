@@ -15,6 +15,7 @@ import com.example.model.SelahPreferences
 import com.example.model.WidgetColorStyle
 import com.example.model.WidgetFontStyle
 import com.example.model.WidgetShape
+import com.example.model.WidgetSize
 import com.example.model.WidgetTextScale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -36,6 +37,7 @@ class SelahPreferencesRepository(private val context: Context) {
         val WIDGET_TEXT_SCALE = stringPreferencesKey("widget_text_scale")
         val APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
+        val WIDGET_PREVIEW_SIZE = stringPreferencesKey("widget_preview_size")
     }
 
     val preferencesFlow: Flow<SelahPreferences> = context.selahDataStore.data.map { prefs ->
@@ -49,7 +51,8 @@ class SelahPreferencesRepository(private val context: Context) {
             widgetFontStyle = WidgetFontStyle.fromId(prefs[Keys.WIDGET_FONT_STYLE]),
             widgetTextScale = WidgetTextScale.fromId(prefs[Keys.WIDGET_TEXT_SCALE]),
             appThemeMode = AppThemeMode.fromId(prefs[Keys.APP_THEME_MODE]),
-            useDynamicColor = prefs[Keys.USE_DYNAMIC_COLOR] ?: true
+            useDynamicColor = prefs[Keys.USE_DYNAMIC_COLOR] ?: true,
+            lastPreviewSize = WidgetSize.fromId(prefs[Keys.WIDGET_PREVIEW_SIZE])
         )
     }
 
@@ -109,5 +112,9 @@ class SelahPreferencesRepository(private val context: Context) {
 
     suspend fun setUseDynamicColor(enabled: Boolean) {
         context.selahDataStore.edit { it[Keys.USE_DYNAMIC_COLOR] = enabled }
+    }
+
+    suspend fun setWidgetPreviewSize(size: WidgetSize) {
+        context.selahDataStore.edit { it[Keys.WIDGET_PREVIEW_SIZE] = size.name }
     }
 }

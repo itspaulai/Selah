@@ -35,6 +35,80 @@ object SelahWidgetUpdater {
 
     const val EXTRA_VERSE_ID = "com.example.EXTRA_VERSE_ID"
     const val EXTRA_OPEN_CHAPTER = "com.example.EXTRA_OPEN_CHAPTER"
+    const val EXTRA_WIDGET_SIZE = "com.example.EXTRA_WIDGET_SIZE"
+
+    data class ActiveHomeWidget(
+        val widgetId: Int,
+        val size: WidgetSize
+    )
+
+    /**
+     * Inspects all currently placed Selah widgets on the user's home screen and resolves each
+     * widget's true current [WidgetSize] (including widgets the user manually resized).
+     */
+    fun detectActiveHomeWidgets(context: Context): List<ActiveHomeWidget> {
+        val appContext = context.applicationContext
+        val manager = runCatching { AppWidgetManager.getInstance(appContext) }.getOrNull()
+            ?: return emptyList()
+        val providers = listOf(
+            DailyVerseSmallWidgetProvider::class.java to WidgetSize.SMALL,
+            DailyVerseMediumWidgetProvider::class.java to WidgetSize.MEDIUM,
+            DailyVerseLargeWidgetProvider::class.java to WidgetSize.LARGE
+        )
+        val active = ArrayList<ActiveHomeWidget>()
+        for ((providerClass, defaultSize) in providers) {
+            val ids = runCatching {
+                manager.getAppWidgetIds(ComponentName(appContext, providerClass))
+            }.getOrNull() ?: continue
+            for (id in ids) {
+                val options = runCatching { manager.getAppWidgetOptions(id) }.getOrNull()
+                val resolvedSize = resolveSizeFromOptions(appContext, options, defaultSize)
+                active.add(ActiveHomeWidget(widgetId = id, size = resolvedSize))
+            }
+        }
+        return active.sortedBy { it.widgetId }
+    }
+
+    internal fun resolveSizeFromOptions(
+        context: Context,
+        options: Bundle?,
+        fallbackSize: WidgetSize
+    ): WidgetSize {
+        if (options == null) return fallbackSize
+        val isLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val reportedSizes = BundleCompat.getParcelableArrayList(
+                options,
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                SizeF::class.java
+            )?.filter { it.width >= 80f && it.height >= 80f }.orEmpty()
+
+            if (reportedSizes.isNotEmpty()) {
+                val chosen = if (reportedSizes.size == 1) {
+                    reportedSizes.first()
+                } else if (isLandscape) {
+                    reportedSizes.maxBy { it.width / it.height }
+                } else {
+                    reportedSizes.minBy { it.width / it.height }
+                }
+                return classifySize(chosen.width, chosen.height, fallbackSize)
+            }
+        }
+
+        val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val maxW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        val maxH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+
+        val w = if (isLandscape && maxW >= 80) maxW else minW
+        val h = if (isLandscape && minH >= 80) minH else if (maxH >= 80) maxH else minH
+        return if (w >= 80 && h >= 80) {
+            classifySize(w.toFloat(), h.toFloat(), fallbackSize)
+        } else {
+            fallbackSize
+        }
+    }
 
     fun updateAllWidgetsAsync(context: Context) {
         val appContext = context.applicationContext
@@ -250,11 +324,12 @@ object SelahWidgetUpdater {
         }
     }
 
-    private fun classifySize(widthDp: Float, heightDp: Float, fallback: WidgetSize): WidgetSize {
+    internal fun classifySize(widthDp: Float, heightDp: Float, fallback: WidgetSize): WidgetSize {
         if (widthDp <= 0f || heightDp <= 0f) return fallback
         return when {
-            widthDp > heightDp * 1.28f -> WidgetSize.MEDIUM
-            min(widthDp, heightDp) >= 205f -> WidgetSize.LARGE
+            widthDp > heightDp * 1.38f -> WidgetSize.MEDIUM
+            widthDp >= 205f && heightDp < 200f -> WidgetSize.MEDIUM
+            min(widthDp, heightDp) >= 200f -> WidgetSize.LARGE
             widthDp < 205f && heightDp < 225f -> WidgetSize.SMALL
             else -> WidgetSize.LARGE
         }
@@ -337,6 +412,7 @@ object SelahWidgetUpdater {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_VERSE_ID, verse.id)
             putExtra(EXTRA_OPEN_CHAPTER, true)
+            putExtra(EXTRA_WIDGET_SIZE, size.name)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,

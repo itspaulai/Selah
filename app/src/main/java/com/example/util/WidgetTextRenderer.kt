@@ -195,7 +195,7 @@ object WidgetTextRenderer {
         // letterboxing, while strictly circular shapes stay centered at min(w, h).
         val logicalWidthDp = widthDp.coerceAtLeast(80f)
         val logicalHeightDp = heightDp.coerceAtLeast(80f)
-        val isWide = logicalWidthDp > logicalHeightDp * 1.28f
+        val isWide = logicalWidthDp > logicalHeightDp * 1.38f
         val maxLogicalSide = max(logicalWidthDp, logicalHeightDp).coerceAtLeast(1f)
 
         val maxSidePx = when {

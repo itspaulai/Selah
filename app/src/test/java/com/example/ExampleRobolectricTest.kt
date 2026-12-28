@@ -555,4 +555,67 @@ class ExampleRobolectricTest {
             issues.isEmpty()
         )
     }
+
+    @Test
+    fun `home screen widget size detection matches placed and resized widgets accurately`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+
+        // Empty options fall back to the provider's own default size (e.g., freshly pinned Large)
+        assertEquals(
+            WidgetSize.LARGE,
+            com.example.widget.SelahWidgetUpdater.resolveSizeFromOptions(context, null, WidgetSize.LARGE)
+        )
+        assertEquals(
+            WidgetSize.SMALL,
+            com.example.widget.SelahWidgetUpdater.resolveSizeFromOptions(context, android.os.Bundle(), WidgetSize.SMALL)
+        )
+
+        // Medium widget resized by user to 4x4 Large on home screen resolves as LARGE
+        val resizedToLarge = android.os.Bundle().apply {
+            putParcelableArrayList(
+                android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(android.util.SizeF(336f, 360f))
+            )
+        }
+        assertEquals(
+            WidgetSize.LARGE,
+            com.example.widget.SelahWidgetUpdater.resolveSizeFromOptions(context, resizedToLarge, WidgetSize.MEDIUM)
+        )
+
+        // Dense-grid 4x4 Large widget (slightly wider than tall, e.g. 350x270dp) stays LARGE
+        val denseLarge = android.os.Bundle().apply {
+            putParcelableArrayList(
+                android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(android.util.SizeF(350f, 270f))
+            )
+        }
+        assertEquals(
+            WidgetSize.LARGE,
+            com.example.widget.SelahWidgetUpdater.resolveSizeFromOptions(context, denseLarge, WidgetSize.LARGE)
+        )
+
+        // True 4x2 Medium widget resolves as MEDIUM
+        val mediumOpts = android.os.Bundle().apply {
+            putParcelableArrayList(
+                android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(android.util.SizeF(336f, 168f))
+            )
+        }
+        assertEquals(
+            WidgetSize.MEDIUM,
+            com.example.widget.SelahWidgetUpdater.resolveSizeFromOptions(context, mediumOpts, WidgetSize.LARGE)
+        )
+
+        // Dual portrait + landscape sizes reported by launcher pick portrait LARGE in portrait orientation
+        val dualSizes = android.os.Bundle().apply {
+            putParcelableArrayList(
+                android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(android.util.SizeF(336f, 360f), android.util.SizeF(420f, 210f))
+            )
+        }
+        assertEquals(
+            WidgetSize.LARGE,
+            com.example.widget.SelahWidgetUpdater.resolveSizeFromOptions(context, dualSizes, WidgetSize.LARGE)
+        )
+    }
 }

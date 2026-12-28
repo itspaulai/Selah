@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.BibleTranslation
 import com.example.model.DailyVerse
+import com.example.model.WidgetSize
 import com.example.ui.SelahViewModel
 import com.example.ui.components.AboutSelahDialog
 import com.example.ui.components.TranslationPickerSheet
@@ -105,6 +106,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.syncPreviewSizeWithHomeScreen()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -112,6 +118,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleWidgetDeepLink(intent: Intent?) {
+        val widgetSize = WidgetSize.fromId(intent?.getStringExtra(SelahWidgetUpdater.EXTRA_WIDGET_SIZE))
+        if (widgetSize != null) {
+            viewModel.selectPreviewSize(widgetSize)
+        }
         val openChapter = intent?.getBooleanExtra(SelahWidgetUpdater.EXTRA_OPEN_CHAPTER, false) ?: false
         val verseId = intent?.getStringExtra(SelahWidgetUpdater.EXTRA_VERSE_ID)
         if (openChapter && !verseId.isNullOrBlank()) {

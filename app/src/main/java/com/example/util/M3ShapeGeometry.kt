@@ -207,7 +207,7 @@ object M3ShapeGeometry {
     ): ShapeContour {
         val w = width.coerceAtLeast(1f)
         val h = height.coerceAtLeast(1f)
-        val isWide = w > h * 1.28f
+        val isWide = w > h * 1.38f
 
         val rawCubics = buildCubics(shape, w, h, isWide)
         val normalized = fitCubicsToBox(

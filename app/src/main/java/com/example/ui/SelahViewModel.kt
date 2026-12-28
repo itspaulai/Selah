@@ -80,10 +80,16 @@ class SelahViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = SelahPreferencesRepository(application.applicationContext)
 
+    private val initialHomeWidgets = SelahWidgetUpdater.detectActiveHomeWidgets(application.applicationContext)
+    private var lastActiveHomeWidgets: List<SelahWidgetUpdater.ActiveHomeWidget> = initialHomeWidgets
+    private var userManuallySelectedSize = false
+
     private val searchQuery = MutableStateFlow("")
     private val libraryFilter = MutableStateFlow(LibraryFilter.ALL)
     private val selectedThemeFilter = MutableStateFlow<VerseTheme?>(null)
-    private val selectedPreviewSize = MutableStateFlow(WidgetSize.MEDIUM)
+    private val selectedPreviewSize = MutableStateFlow(
+        initialHomeWidgets.lastOrNull()?.size ?: WidgetSize.MEDIUM
+    )
     private val activeReaderVerseId = MutableStateFlow<String?>(null)
 
     private data class LocalScreenState(
@@ -123,12 +129,46 @@ class SelahViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = SelahUiState()
+        initialValue = SelahUiState(selectedPreviewSize = selectedPreviewSize.value)
     )
 
     init {
         DailyVerseScheduler.scheduleDailyRefresh(application.applicationContext)
         SelahWidgetUpdater.updateAllWidgetsAsync(application.applicationContext)
+        if (initialHomeWidgets.isEmpty()) {
+            viewModelScope.launch {
+                val savedSize = repository.getSnapshot().lastPreviewSize
+                if (savedSize != null && !userManuallySelectedSize) {
+                    selectedPreviewSize.value = savedSize
+                }
+            }
+        }
+    }
+
+    /**
+     * Keeps Widget Studio's selected size aligned with whatever Selah widget(s) are currently
+     * placed (or resized) on the user's home screen whenever the user returns to the app.
+     */
+    fun syncPreviewSizeWithHomeScreen() {
+        val activeWidgets = SelahWidgetUpdater.detectActiveHomeWidgets(getApplication())
+        if (activeWidgets.isEmpty()) {
+            lastActiveHomeWidgets = emptyList()
+            return
+        }
+        val distinctSizes = activeWidgets.map { it.size }.distinct()
+        val current = selectedPreviewSize.value
+        val resolved = when {
+            distinctSizes.size == 1 -> distinctSizes.first()
+            current in distinctSizes && activeWidgets == lastActiveHomeWidgets -> current
+            else -> activeWidgets.maxBy { it.widgetId }.size
+        }
+        lastActiveHomeWidgets = activeWidgets
+        if (current != resolved) {
+            selectedPreviewSize.value = resolved
+            viewModelScope.launch {
+                repository.setWidgetPreviewSize(resolved)
+            }
+        }
     }
 
     fun setAppLanguage(language: AppLanguage) {
@@ -193,7 +233,11 @@ class SelahViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectPreviewSize(size: WidgetSize) {
+        userManuallySelectedSize = true
         selectedPreviewSize.value = size
+        viewModelScope.launch {
+            repository.setWidgetPreviewSize(size)
+        }
     }
 
     fun updateSearchQuery(query: String) {

@@ -77,7 +77,7 @@ object WidgetTextFitter {
     ): FittedWidgetText {
         val safeDensity = density.coerceAtLeast(0.5f)
         val words = verseText.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val isWide = widthPx > heightPx * 1.28f
+        val isWide = widthPx > heightPx * 1.38f
         val isCurved = shape.supportsCurvedReference && !isWide
         val leftAligned = shape == WidgetShape.SQUARE
         val rimOuterFraction = shape.curvedArcOuterRadiusFraction

@@ -160,7 +160,12 @@ enum class WidgetSize(
 ) {
     SMALL("Small", R.string.widget_size_small, "2×2"),
     MEDIUM("Medium", R.string.widget_size_medium, "4×2"),
-    LARGE("Large", R.string.widget_size_large, "4×4")
+    LARGE("Large", R.string.widget_size_large, "4×4");
+
+    companion object {
+        fun fromId(id: String?): WidgetSize? =
+            entries.firstOrNull { it.name.equals(id, ignoreCase = true) }
+    }
 }
 
 enum class WidgetColorStyle(
@@ -327,5 +332,6 @@ data class SelahPreferences(
     val widgetFontStyle: WidgetFontStyle = WidgetFontStyle.PIXEL_SANS,
     val widgetTextScale: WidgetTextScale = WidgetTextScale.COMFORTABLE,
     val appThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
-    val useDynamicColor: Boolean = true
+    val useDynamicColor: Boolean = true,
+    val lastPreviewSize: WidgetSize? = null
 )
