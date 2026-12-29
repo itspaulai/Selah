@@ -1,5 +1,13 @@
 package com.example.ui
 
+import com.example.model.DailyVerse
+import com.example.model.SelahPreferences
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transformLatest
+import com.example.widget.WidgetVerses
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,8 +16,6 @@ import com.example.data.SelahPreferencesRepository
 import com.example.model.AppLanguage
 import com.example.model.AppThemeMode
 import com.example.model.BibleTranslation
-import com.example.model.DailyVerse
-import com.example.model.SelahPreferences
 import com.example.model.VerseTheme
 import com.example.model.WidgetColorStyle
 import com.example.model.WidgetFontStyle
@@ -110,12 +116,30 @@ class SelahViewModel(application: Application) : AndroidViewModel(application) {
         LocalScreenState(query, filter, theme, previewSize, readerId)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val syncedVerse = repository.preferencesFlow
+        .distinctUntilChangedBy {
+            listOf(it.syncToday, it.widgetFullBible, it.widgetWords, it.widgetWordShare, it.rotationMinutes, it.translation)
+        }
+        .transformLatest<SelahPreferences, DailyVerse?> { prefs ->
+            if (!prefs.syncToday) {
+                emit(null)
+            } else {
+                while (true) {
+                    emit(WidgetVerses.pick(getApplication(), prefs))
+                    delay(WidgetVerses.millisToNextChange(prefs.rotationMinutes) + 1000)
+                }
+            }
+        }
+        .onStart { emit(null) }
+
     val uiState: StateFlow<SelahUiState> = combine(
         repository.preferencesFlow,
-        localStateFlow
-    ) { prefs, local ->
+        localStateFlow,
+        syncedVerse
+    ) { prefs, local, synced ->
         SelahUiState(
-            todayVerse = BibleCorpus.getDailyVerse(),
+            todayVerse = synced ?: BibleCorpus.getDailyVerse(),
             todayDateFull = BibleCorpus.formattedDateFull(language = prefs.appLanguage),
             todayDateShort = BibleCorpus.formattedDateShort(language = prefs.appLanguage),
             preferences = prefs,
@@ -255,7 +279,29 @@ class SelahViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openReader(verseId: String) {
-        activeReaderVerseId.value = verseId
+        if (verseId.startsWith(WidgetVerses.PREFIX)) {
+            viewModelScope.launch {
+                WidgetVerses.restore(getApplication(), verseId)
+                activeReaderVerseId.value = verseId
+            }
+        } else {
+            activeReaderVerseId.value = verseId
+        }
+    }
+
+    fun setRotation(minutes: Int, syncToday: Boolean) {
+        viewModelScope.launch {
+            repository.setRotation(minutes, syncToday)
+            SelahWidgetUpdater.updateAllWidgets(getApplication())
+            DailyVerseScheduler.scheduleDailyRefresh(getApplication())
+        }
+    }
+
+    fun setWidgetVerseRule(fullBible: Boolean, words: String, share: Int) {
+        viewModelScope.launch {
+            repository.setWidgetVerseRule(fullBible, words, share)
+            SelahWidgetUpdater.updateAllWidgets(getApplication())
+        }
     }
 
     fun closeReader() {

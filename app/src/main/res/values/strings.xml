@@ -145,6 +145,29 @@
 
     <!-- About / Privacy -->
     <string name="about_title">About Selah</string>
-    <string name="about_body" formatted="false">Selah is a calm, open-source daily scripture app built for privacy and focus.\n\n• 100% offline — no internet permission required\n• No accounts, no tracking, no ads\n• Public domain translations: World English Bible (WEB), King James Version (KJV), American Standard Version (ASV), Bible in Basic English (BBE), Louis Segond 1910 (LSG), and Bulgarian Bible 1940 (ББ40)\n• Automatic daily widget updates with Material You dynamic colors</string>
+    <string name="about_body" formatted="false">Selah is a calm, open-source daily scripture app built for privacy and focus.\n\n• 100% offline — no internet permission required\n• No accounts, no tracking, no ads\n• Public domain translations: World English Bible (WEB), King James Version (KJV), American Standard Version (ASV), Bible in Basic English (BBE), Louis Segond 1910 (LSG), and Bulgarian Bible 1940 (ББ40), SBL, RV09, SYN\n• Automatic daily widget updates with Material You dynamic colors</string>
     <string name="action_close">Close</string>
+    <string name="tr_desc_web">Clear, modern English</string>
+    <string name="tr_desc_kjv">Classic literary cadence (1611)</string>
+    <string name="tr_desc_asv">Faithful, stately prose</string>
+    <string name="tr_desc_bbe">Simple, accessible English</string>
+    <string name="tr_desc_lsg">Classic French translation</string>
+    <string name="tr_desc_sbl">Modern French (draft)</string>
+    <string name="tr_desc_bg40">Classic Bulgarian (1940)</string>
+    <string name="tr_desc_rv09">Classic Spanish translation</string>
+    <string name="tr_desc_syn">Classic Russian translation</string>
+    <string name="widget_quotes">Quotes in the widget</string>
+    <string name="widget_quotes_subtitle">What to show and how often</string>
+    <string name="widget_source_library">1000 curated</string>
+    <string name="widget_source_bible">Whole Bible</string>
+    <string name="widget_words">Preferred words, comma-separated</string>
+    <string name="widget_share">How often to show them</string>
+    <string name="widget_apply">Apply</string>
+    <string name="widget_rotation">Change every</string>
+    <string name="widget_rotation_custom">Custom, minutes (15 or more)</string>
+    <string name="widget_sync_today">Sync verse of the day with widget</string>
+    <string name="verse_for">Verse for %1$s</string>
+    <string name="unit_days">%1$d d</string>
+    <string name="unit_hours">%1$d h</string>
+    <string name="unit_minutes">%1$d min</string>
 </resources>

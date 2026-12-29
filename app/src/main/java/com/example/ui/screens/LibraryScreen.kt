@@ -401,7 +401,7 @@ private fun VerseLibraryCard(
             )
 
             val footerFont = bodySansFontFamily(
-                if (appLanguage == AppLanguage.BULGARIAN || translation.language == AppLanguage.BULGARIAN) {
+                if (appLanguage.isCyrillic || translation.language.isCyrillic) {
                     AppLanguage.BULGARIAN
                 } else {
                     appLanguage

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,30 +91,7 @@ fun TranslationPickerSheet(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("sheet_language_selector")
-            ) {
-                AppLanguage.entries.forEachIndexed { index, language ->
-                    SegmentedButton(
-                        selected = selectedLanguage == language,
-                        onClick = { onSelectLanguage(language) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = AppLanguage.entries.size
-                        ),
-                        modifier = Modifier.testTag("sheet_language_${language.id}")
-                    ) {
-                        Text(
-                            text = language.nativeName,
-                            fontFamily = bodySansFontFamily(language),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
+            LanguageChips(selectedLanguage, onSelectLanguage, "sheet_language")
 
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -190,8 +169,8 @@ fun TranslationPickerSheet(
                                     }
                                 )
                                 Text(
-                                    text = translation.description,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = itemFont),
+                                    text = stringResource(translation.descriptionRes),
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = if (isSelected) {
                                         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                     } else {
@@ -250,4 +229,21 @@ fun AboutSelahDialog(onDismiss: () -> Unit) {
         },
         shape = RoundedCornerShape(28.dp)
     )
+}
+
+@Composable
+fun LanguageChips(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, tag: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("${tag}_selector"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        AppLanguage.entries.forEach { language ->
+            FilterChip(
+                selected = selected == language,
+                onClick = { onSelect(language) },
+                label = { Text(language.nativeName, fontFamily = bodySansFontFamily(language)) },
+                modifier = Modifier.testTag("${tag}_${language.id}")
+            )
+        }
+    }
 }

@@ -47,7 +47,7 @@ class ExampleRobolectricTest {
         val verses = BibleCorpus.verses
         assertEquals(1000, verses.size)
         assertEquals(1000, verses.map { it.id }.toSet().size)
-        assertEquals(6, BibleTranslation.entries.size)
+        assertEquals(9, BibleTranslation.entries.size)
 
         val ntBooks = setOf(
             "Matthew", "Mark", "Luke", "John", "Romans", "1 Corinthians", "2 Corinthians",

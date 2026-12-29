@@ -145,6 +145,29 @@
 
     <!-- About / Privacy -->
     <string name="about_title">À propos de Selah</string>
-    <string name="about_body" formatted="false">Selah est une application biblique quotidienne, calme et open source, conçue pour la confidentialité et la sérénité.\n\n• 100 % hors ligne — aucune autorisation Internet requise\n• Aucun compte, aucun suivi, aucune publicité\n• Traductions du domaine public : Louis Segond 1910 (LSG), Библия 1940 (ББ40), World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) et Bible in Basic English (BBE)\n• Mise à jour quotidienne automatique du widget aux couleurs Material You</string>
+    <string name="about_body" formatted="false">Selah est une application biblique quotidienne, calme et open source, conçue pour la confidentialité et la sérénité.\n\n• 100 % hors ligne — aucune autorisation Internet requise\n• Aucun compte, aucun suivi, aucune publicité\n• Traductions du domaine public : Louis Segond 1910 (LSG), Библия 1940 (ББ40), SBL, RV09, SYN, World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) et Bible in Basic English (BBE)\n• Mise à jour quotidienne automatique du widget aux couleurs Material You</string>
     <string name="action_close">Fermer</string>
+    <string name="tr_desc_web">Anglais moderne et clair</string>
+    <string name="tr_desc_kjv">Style littéraire classique (1611)</string>
+    <string name="tr_desc_asv">Prose fidèle et solennelle</string>
+    <string name="tr_desc_bbe">Anglais simple et accessible</string>
+    <string name="tr_desc_lsg">Traduction française classique</string>
+    <string name="tr_desc_sbl">Français moderne (version de travail)</string>
+    <string name="tr_desc_bg40">Traduction bulgare classique (1940)</string>
+    <string name="tr_desc_rv09">Traduction espagnole classique</string>
+    <string name="tr_desc_syn">Traduction russe classique</string>
+    <string name="widget_quotes">Citations du widget</string>
+    <string name="widget_quotes_subtitle">Contenu et fréquence</string>
+    <string name="widget_source_library">1000 choisis</string>
+    <string name="widget_source_bible">Toute la Bible</string>
+    <string name="widget_words">Mots préférés, séparés par des virgules</string>
+    <string name="widget_share">Fréquence de ces mots</string>
+    <string name="widget_apply">Appliquer</string>
+    <string name="widget_rotation">Changer toutes les</string>
+    <string name="widget_rotation_custom">Autre, en minutes (15 ou plus)</string>
+    <string name="widget_sync_today">Synchroniser le verset du jour avec le widget</string>
+    <string name="verse_for">Verset pour %1$s</string>
+    <string name="unit_days">%1$d j</string>
+    <string name="unit_hours">%1$d h</string>
+    <string name="unit_minutes">%1$d min</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LanguageChips
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -34,7 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material3.AlertDialog
@@ -179,7 +180,7 @@ fun WidgetStudioScreen(
                     .testTag("add_widget_home_button")
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.AddToHomeScreen,
+                    imageVector = Icons.AutoMirrored.Rounded.AddToHomeScreen,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
@@ -244,35 +245,19 @@ fun WidgetStudioScreen(
                 }
             }
 
+            StudioSectionCard(
+                title = stringResource(R.string.widget_quotes),
+                subtitle = stringResource(R.string.widget_quotes_subtitle)
+            ) {
+                WidgetVerseSettings(prefs)
+            }
+
             // Section 2: App & Verse Language
             StudioSectionCard(
                 title = stringResource(R.string.widget_section_language),
                 subtitle = stringResource(R.string.widget_section_language_subtitle)
             ) {
-                SingleChoiceSegmentedButtonRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("studio_language_selector")
-                ) {
-                    AppLanguage.entries.forEachIndexed { index, language ->
-                        SegmentedButton(
-                            selected = prefs.appLanguage == language,
-                            onClick = { onSelectLanguage(language) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = AppLanguage.entries.size
-                            ),
-                            modifier = Modifier.testTag("studio_language_${language.id}")
-                        ) {
-                            Text(
-                                text = language.nativeName,
-                                fontFamily = bodySansFontFamily(language),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
+                LanguageChips(prefs.appLanguage, onSelectLanguage, "studio_language")
             }
 
             // Section 3: Bible Translation
@@ -476,7 +461,7 @@ fun WidgetStudioScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(
-                                        text = if (prefs.translation.language == AppLanguage.BULGARIAN) "Аа" else "Aa",
+                                        text = if (prefs.translation.language.isCyrillic) "Аа" else "Aa",
                                         fontFamily = if (fontStyle == WidgetFontStyle.EDITORIAL_SERIF) {
                                             editorialSerifFontFamily(prefs.translation.language)
                                         } else {

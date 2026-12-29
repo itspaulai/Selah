@@ -34,7 +34,7 @@ object WidgetTextRenderer {
         fontStyle: WidgetFontStyle,
         language: com.example.model.AppLanguage = com.example.model.AppLanguage.ENGLISH
     ): Typeface {
-        if (language == com.example.model.AppLanguage.BULGARIAN) {
+        if (language.isCyrillic) {
             return when (fontStyle) {
                 WidgetFontStyle.EDITORIAL_SERIF -> Typeface.SERIF
                 WidgetFontStyle.PIXEL_SANS -> Typeface.SANS_SERIF
@@ -52,7 +52,7 @@ object WidgetTextRenderer {
         context: Context,
         language: com.example.model.AppLanguage = com.example.model.AppLanguage.ENGLISH
     ): Typeface {
-        if (language == com.example.model.AppLanguage.BULGARIAN) {
+        if (language.isCyrillic) {
             return Typeface.SANS_SERIF
         }
         return runCatching { ResourcesCompat.getFont(context, R.font.google_sans_flex) }.getOrNull()

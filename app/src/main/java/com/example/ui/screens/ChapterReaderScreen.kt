@@ -81,7 +81,7 @@ fun ChapterReaderScreen(
     val chapterVerses = verse.chapterFor(translation).map { it.copy(text = bracketMode.apply(it.text)) }
     val translationSans = bodySansFontFamily(translation.language)
     val mixedSans = bodySansFontFamily(
-        if (appLanguage == AppLanguage.BULGARIAN || translation.language == AppLanguage.BULGARIAN) {
+        if (appLanguage.isCyrillic || translation.language.isCyrillic) {
             AppLanguage.BULGARIAN
         } else {
             appLanguage
@@ -97,7 +97,7 @@ fun ChapterReaderScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "${verse.bookFor(translation)} ${verse.chapter}",
+                        text = "${verse.bookFor(translation)} ${verse.chapterNumberFor(translation)}",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontFamily = translationSans
                         )

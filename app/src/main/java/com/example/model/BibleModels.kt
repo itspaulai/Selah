@@ -12,13 +12,19 @@ enum class AppLanguage(
 ) {
     ENGLISH("en", "English", Locale.ENGLISH),
     FRENCH("fr", "Français", Locale.FRENCH),
-    BULGARIAN("bg", "Български", Locale("bg", "BG"));
+    BULGARIAN("bg", "Български", Locale.forLanguageTag("bg-BG")),
+    SPANISH("es", "Español", Locale.forLanguageTag("es-ES")),
+    RUSSIAN("ru", "Русский", Locale.forLanguageTag("ru-RU"));
+
+    val isCyrillic: Boolean get() = this == BULGARIAN || this == RUSSIAN
 
     val defaultTranslation: BibleTranslation
         get() = when (this) {
             ENGLISH -> BibleTranslation.WEB
             FRENCH -> BibleTranslation.LSG
             BULGARIAN -> BibleTranslation.BG40
+            SPANISH -> BibleTranslation.RV09
+            RUSSIAN -> BibleTranslation.SYN
         }
 
     companion object {
@@ -29,6 +35,8 @@ enum class AppLanguage(
             return when (locale.language.lowercase(Locale.ROOT)) {
                 "fr" -> FRENCH
                 "bg" -> BULGARIAN
+                "es" -> SPANISH
+                "ru" -> RUSSIAN
                 else -> ENGLISH
             }
         }
@@ -76,7 +84,35 @@ enum class BibleTranslation(
         displayName = "Библия (1940)",
         description = "Класически български превод (1940 г.)",
         language = AppLanguage.BULGARIAN
-    );
+    ),
+    SBL("SBL", "Sainte Bible libre", "Français moderne (version de travail)", AppLanguage.FRENCH),
+    RV09("RV09", "Reina-Valera 1909", "Traducción clásica en español", AppLanguage.SPANISH),
+    SYN("SYN", "Синодальный перевод", "Классический русский перевод", AppLanguage.RUSSIAN);
+
+    @get:StringRes
+    val descriptionRes: Int
+        get() = when (this) {
+            WEB -> R.string.tr_desc_web
+            KJV -> R.string.tr_desc_kjv
+            ASV -> R.string.tr_desc_asv
+            BBE -> R.string.tr_desc_bbe
+            LSG -> R.string.tr_desc_lsg
+            SBL -> R.string.tr_desc_sbl
+            BG40 -> R.string.tr_desc_bg40
+            RV09 -> R.string.tr_desc_rv09
+            SYN -> R.string.tr_desc_syn
+        }
+
+    /** Matching Full Bible edition, so one choice drives the whole app. */
+    val offlineAsset: String
+        get() = when (this) {
+            WEB, KJV, ASV, BBE -> "en"
+            LSG -> "fr_lsg"
+            SBL -> "fr"
+            BG40 -> "bg"
+            RV09 -> "es"
+            SYN -> "ru"
+        }
 
     companion object {
         fun fromCode(code: String?, fallbackLanguage: AppLanguage = AppLanguage.ENGLISH): BibleTranslation {
@@ -121,7 +157,12 @@ data class DailyVerse(
     val bookFr: String = book,
     val bookBg: String = book,
     val chapterHeadingFr: String = chapterHeading,
-    val chapterHeadingBg: String = chapterHeading
+    val chapterHeadingBg: String = chapterHeading,
+    val bookEs: String = book,
+    val bookRu: String = book,
+    val refRu: String? = null,
+    val chapterHeadingEs: String = chapterHeading,
+    val chapterHeadingRu: String = chapterHeading
 ) {
     val reference: String
         get() = "$book $chapter:$verseRange"
@@ -130,11 +171,16 @@ data class DailyVerse(
         AppLanguage.ENGLISH -> book
         AppLanguage.FRENCH -> bookFr
         AppLanguage.BULGARIAN -> bookBg
+        AppLanguage.SPANISH -> bookEs
+        AppLanguage.RUSSIAN -> bookRu
     }
 
     fun bookFor(translation: BibleTranslation): String = bookFor(translation.language)
 
-    fun referenceFor(language: AppLanguage): String = "${bookFor(language)} $chapter:$verseRange"
+    fun referenceFor(language: AppLanguage): String {
+        val numbers = refRu?.takeIf { language == AppLanguage.RUSSIAN } ?: "$chapter:$verseRange"
+        return "${bookFor(language)} $numbers"
+    }
 
     fun referenceFor(translation: BibleTranslation): String = referenceFor(translation.language)
 
@@ -142,7 +188,12 @@ data class DailyVerse(
         AppLanguage.ENGLISH -> chapterHeading
         AppLanguage.FRENCH -> chapterHeadingFr
         AppLanguage.BULGARIAN -> chapterHeadingBg
+        AppLanguage.SPANISH -> chapterHeadingEs
+        AppLanguage.RUSSIAN -> chapterHeadingRu
     }
+
+    fun chapterNumberFor(translation: BibleTranslation): String =
+        refRu?.takeIf { translation == BibleTranslation.SYN }?.substringBefore(':') ?: chapter.toString()
 
     fun textFor(translation: BibleTranslation): String =
         translations[translation] ?: translations[BibleTranslation.WEB].orEmpty()
@@ -327,6 +378,11 @@ enum class AppThemeMode(
 data class SelahPreferences(
     val appLanguage: AppLanguage = AppLanguage.fromSystemLocale(),
     val translation: BibleTranslation = appLanguage.defaultTranslation,
+    val widgetFullBible: Boolean = false,
+    val widgetWords: String = "",
+    val widgetWordShare: Int = 75,
+    val rotationMinutes: Int = 1440,
+    val syncToday: Boolean = false,
     val favoriteVerseIds: Set<String> = emptySet(),
     val widgetShape: WidgetShape = WidgetShape.COOKIE_12,
     val widgetColorStyle: WidgetColorStyle = WidgetColorStyle.DYNAMIC_TONAL,

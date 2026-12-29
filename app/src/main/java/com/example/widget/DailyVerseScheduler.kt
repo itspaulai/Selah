@@ -1,5 +1,7 @@
 package com.example.widget
 
+import com.example.data.SelahPreferencesRepository
+import kotlinx.coroutines.runBlocking
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -27,19 +29,14 @@ object DailyVerseScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val nextMidnight = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 1)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
+        val minutes = runBlocking {
+            SelahPreferencesRepository(context.applicationContext).getSnapshot().rotationMinutes
         }
-
-        // Uses battery-friendly inexact repeating alarm — zero restricted permissions required.
-        alarmManager.setInexactRepeating(
+        // Неточный будильник без разрешений: Android может задержать смену на несколько минут.
+        alarmManager.setWindow(
             AlarmManager.RTC,
-            nextMidnight.timeInMillis,
-            AlarmManager.INTERVAL_DAY,
+            System.currentTimeMillis() + WidgetVerses.millisToNextChange(minutes) + 1000,
+            60_000L,
             pendingIntent
         )
     }

@@ -225,7 +225,7 @@ fun TodayScreen(
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
-                                        text = stringResource(R.string.today_badge).uppercase(),
+                                        text = todayBadgeText().uppercase(),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
@@ -237,7 +237,7 @@ fun TodayScreen(
                                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.8f)
                             ) {
                                 Text(
-                                    text = stringResource(verse.theme.labelRes),
+                                    text = stringResource(if (verse.id.startsWith("rnd:")) R.string.widget_source_bible else verse.theme.labelRes),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)

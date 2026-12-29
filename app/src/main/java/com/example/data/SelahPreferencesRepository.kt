@@ -1,5 +1,6 @@
 package com.example.data
 
+import androidx.datastore.preferences.core.intPreferencesKey
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -42,6 +43,11 @@ class SelahPreferencesRepository(private val context: Context) {
         val OFFLINE_FAVORITES = stringSetPreferencesKey("offline_bible_favorites")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val WIDGET_PREVIEW_SIZE = stringPreferencesKey("widget_preview_size")
+        val WIDGET_FULL_BIBLE = booleanPreferencesKey("widget_full_bible")
+        val WIDGET_WORDS = stringPreferencesKey("widget_words")
+        val WIDGET_WORD_SHARE = intPreferencesKey("widget_word_share")
+        val WIDGET_ROTATION = intPreferencesKey("widget_rotation_minutes")
+        val SYNC_TODAY = booleanPreferencesKey("sync_today_with_widget")
     }
 
     val preferencesFlow: Flow<SelahPreferences> = context.selahDataStore.data.map { prefs ->
@@ -58,6 +64,11 @@ class SelahPreferencesRepository(private val context: Context) {
             useDynamicColor = prefs[Keys.USE_DYNAMIC_COLOR] ?: true,
             lastPreviewSize = WidgetSize.fromId(prefs[Keys.WIDGET_PREVIEW_SIZE]),
             bibleBracketMode = BibleBracketMode.fromId(prefs[Keys.BIBLE_BRACKETS]),
+            widgetFullBible = prefs[Keys.WIDGET_FULL_BIBLE] ?: false,
+            widgetWords = prefs[Keys.WIDGET_WORDS] ?: "",
+            widgetWordShare = prefs[Keys.WIDGET_WORD_SHARE] ?: 75,
+            rotationMinutes = (prefs[Keys.WIDGET_ROTATION] ?: 1440).coerceAtLeast(15),
+            syncToday = prefs[Keys.SYNC_TODAY] ?: false,
             offlineBibleEdition = prefs[Keys.OFFLINE_EDITION],
             offlineFavoriteIds = prefs[Keys.OFFLINE_FAVORITES].orEmpty()
         )
@@ -72,13 +83,18 @@ class SelahPreferencesRepository(private val context: Context) {
                 val current = BibleTranslation.fromCode(prefs[Keys.TRANSLATION], language)
                 if (current.language != language) {
                     prefs[Keys.TRANSLATION] = language.defaultTranslation.name
+                    prefs[Keys.OFFLINE_EDITION] = language.defaultTranslation.offlineAsset
                 }
             }
         }
     }
 
     suspend fun setTranslation(translation: BibleTranslation) {
-        context.selahDataStore.edit { it[Keys.TRANSLATION] = translation.name }
+        context.selahDataStore.edit {
+            it[Keys.TRANSLATION] = translation.name
+            it[Keys.APP_LANGUAGE] = translation.language.id
+            it[Keys.OFFLINE_EDITION] = translation.offlineAsset
+        }
     }
 
     suspend fun toggleFavorite(verseId: String): Boolean {
@@ -109,6 +125,21 @@ class SelahPreferencesRepository(private val context: Context) {
         context.selahDataStore.edit { it[Keys.WIDGET_FONT_STYLE] = style.id }
     }
 
+    suspend fun setWidgetVerseRule(fullBible: Boolean, words: String, share: Int) {
+        context.selahDataStore.edit {
+            it[Keys.WIDGET_FULL_BIBLE] = fullBible
+            it[Keys.WIDGET_WORDS] = words
+            it[Keys.WIDGET_WORD_SHARE] = share
+        }
+    }
+
+    suspend fun setRotation(minutes: Int, syncToday: Boolean) {
+        context.selahDataStore.edit {
+            it[Keys.WIDGET_ROTATION] = minutes.coerceIn(15, 525_600)
+            it[Keys.SYNC_TODAY] = syncToday
+        }
+    }
+
     suspend fun setWidgetTextScale(scale: WidgetTextScale) {
         context.selahDataStore.edit { it[Keys.WIDGET_TEXT_SCALE] = scale.id }
     }
@@ -123,6 +154,15 @@ class SelahPreferencesRepository(private val context: Context) {
 
     suspend fun setOfflineBibleEdition(edition: String) {
         context.selahDataStore.edit { it[Keys.OFFLINE_EDITION] = edition }
+    }
+
+    /** A Full Bible choice also switches the app language and daily translation. */
+    suspend fun followEdition(asset: String) {
+        val match = BibleTranslation.entries.firstOrNull { it.offlineAsset == asset } ?: return
+        context.selahDataStore.edit {
+            it[Keys.TRANSLATION] = match.name
+            it[Keys.APP_LANGUAGE] = match.language.id
+        }
     }
 
     suspend fun toggleOfflineFavorite(id: String) {
