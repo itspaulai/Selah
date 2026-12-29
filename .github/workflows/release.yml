@@ -21,6 +21,63 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Resolve release tag & version metadata
+        id: tag
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)([-.][A-Za-z0-9.]+)?$ ]]; then
+            echo "::error::Invalid version tag format: $TAG (expected e.g. v1.0.0)" >&2
+            exit 1
+          fi
+
+          MAJOR=$((10#${BASH_REMATCH[1]}))
+          MINOR=$((10#${BASH_REMATCH[2]}))
+          PATCH=$((10#${BASH_REMATCH[3]}))
+
+          if (( MINOR >= 1000 || PATCH >= 1000 )); then
+            echo "::error::Minor and patch versions must be less than 1000 for versionCode calculation (got $TAG)" >&2
+            exit 1
+          fi
+
+          VERSION_CODE=$(( MAJOR * 1000000 + MINOR * 1000 + PATCH ))
+          if (( VERSION_CODE < 1 || VERSION_CODE > 2100000000 )); then
+            echo "::error::Computed versionCode ($VERSION_CODE) is out of Android's valid range (1..2100000000) for tag $TAG" >&2
+            exit 1
+          fi
+
+          VERSION_NAME="${TAG#v}"
+          echo "Resolved tag=${TAG}, versionName=${VERSION_NAME}, versionCode=${VERSION_CODE}"
+          {
+            echo "name=${TAG}"
+            echo "version_name=${VERSION_NAME}"
+            echo "version_code=${VERSION_CODE}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Verify release signing secrets
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          MISSING=()
+          [ -z "$RELEASE_KEYSTORE_BASE64" ] && MISSING+=("RELEASE_KEYSTORE_BASE64")
+          [ -z "$STORE_PASSWORD" ] && MISSING+=("STORE_PASSWORD")
+          [ -z "$KEY_PASSWORD" ] && MISSING+=("KEY_PASSWORD")
+
+          if (( ${#MISSING[@]} > 0 )); then
+            echo "::error::Missing required GitHub Actions signing secret(s): ${MISSING[*]}. Persistent release signing is required so Android allows in-place updates without uninstalling. Configure RELEASE_KEYSTORE_BASE64 (base64-encoded keystore with alias 'upload'), STORE_PASSWORD, and KEY_PASSWORD under Settings → Secrets and variables → Actions. See README.md for setup instructions." >&2
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v5
 
@@ -44,25 +101,7 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Resolve release tag
-        id: tag
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          INPUT_TAG: ${{ inputs.tag_name }}
-        run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            TAG="$INPUT_TAG"
-          else
-            TAG="$GITHUB_REF_NAME"
-          fi
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.]+)?$ ]]; then
-            echo "Invalid version tag format: $TAG (expected e.g. v1.0.0)" >&2
-            exit 1
-          fi
-          echo "name=${TAG}" >> "$GITHUB_OUTPUT"
-
-      - name: Prepare debug keystore for tests and fallback APK
+      - name: Prepare debug keystore for unit tests
         shell: bash
         run: |
           if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
@@ -77,35 +116,44 @@ jobs:
       - name: Run Robolectric unit tests
         run: gradle :app:testDebugUnitTest --no-daemon
 
-      - name: Build APK (Signed Release if secrets exist, otherwise installable APK)
+      - name: Build signed Release APK
         id: build_apk
         shell: bash
         env:
           TAG: ${{ steps.tag.outputs.name }}
+          VERSION_NAME: ${{ steps.tag.outputs.version_name }}
+          VERSION_CODE: ${{ steps.tag.outputs.version_code }}
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           mkdir -p release-artifacts
+          KEYSTORE_FILE="${RUNNER_TEMP}/my-upload-key.jks"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
 
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "Production release keystore secrets detected — building signed Release APK."
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/my-upload-key.jks"
-            export KEYSTORE_PATH="${RUNNER_TEMP}/my-upload-key.jks"
-            gradle :app:assembleRelease --no-daemon
-            APK_NAME="Selah-${TAG}-release.apk"
-            cp app/build/outputs/apk/release/app-release.apk "release-artifacts/${APK_NAME}"
-            echo "variant=Release (signed)" >> "$GITHUB_OUTPUT"
-          else
-            echo "No release keystore secrets configured — building installable Debug-signed APK."
-            gradle :app:assembleDebug --no-daemon
-            APK_NAME="Selah-${TAG}.apk"
-            cp app/build/outputs/apk/debug/app-debug.apk "release-artifacts/${APK_NAME}"
-            echo "variant=Installable APK" >> "$GITHUB_OUTPUT"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_FILE"
+          chmod 600 "$KEYSTORE_FILE"
+
+          keytool -list -keystore "$KEYSTORE_FILE" -storepass:env STORE_PASSWORD -alias upload > /dev/null
+
+          export KEYSTORE_PATH="$KEYSTORE_FILE"
+          gradle :app:assembleRelease --no-daemon \
+            -PappVersionCode="${VERSION_CODE}" \
+            -PappVersionName="${VERSION_NAME}"
+
+          APK_NAME="Selah-${TAG}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "release-artifacts/${APK_NAME}"
+
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -n 1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "release-artifacts/${APK_NAME}"
           fi
 
           (cd release-artifacts && sha256sum "${APK_NAME}" > SHA256SUMS.txt)
-          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          {
+            echo "variant=Release (signed)"
+            echo "apk_name=${APK_NAME}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
@@ -118,6 +166,7 @@ jobs:
 
             **Daily Bible Verse & Material 3 Expressive Home Screen Widget for Android**
 
+            - **Version:** `${{ steps.tag.outputs.version_name }}` (versionCode `${{ steps.tag.outputs.version_code }}`)
             - **Build type:** ${{ steps.build_apk.outputs.variant }}
             - **Requirements:** Android 7.0+ (API 24+) · Material You dynamic colors on Android 12+
             - **Permissions:** None (100% offline, zero ads, zero tracking)
