@@ -12,12 +12,36 @@ android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
+  val appVersionCode =
+    providers
+      .gradleProperty("appVersionCode")
+      .map { raw ->
+        val parsed =
+          raw.toIntOrNull()
+            ?: error("Invalid -PappVersionCode='$raw': must be an integer")
+        require(parsed in 1..2_100_000_000) {
+          "Invalid -PappVersionCode='$raw': must be between 1 and 2100000000"
+        }
+        parsed
+      }
+      .orElse(6)
+      .get()
+  val appVersionName =
+    providers
+      .gradleProperty("appVersionName")
+      .map { raw ->
+        require(raw.isNotBlank()) { "Invalid -PappVersionName: must not be blank" }
+        raw
+      }
+      .orElse("0.0.6")
+      .get()
+
   defaultConfig {
     applicationId = "com.aistudio.selah.qmvxrk"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "2.0"
+    versionCode = appVersionCode
+    versionName = appVersionName
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

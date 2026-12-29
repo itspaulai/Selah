@@ -154,7 +154,7 @@ gradle :app:assembleRelease
 
 ## 📦 Automated GitHub Releases (Direct APK Downloads)
 
-This repository includes a ready-to-use GitHub Actions workflow (`.github/workflows/release.yml`) that runs all unit tests, builds the APK, computes `SHA256SUMS.txt`, and publishes a GitHub Release automatically.
+This repository includes a GitHub Actions workflow (`.github/workflows/release.yml`) that verifies release signing secrets, derives `versionName` and a strictly increasing `versionCode` (`major * 1,000,000 + minor * 1,000 + patch`) from the release tag (`vX.Y.Z`), runs all unit tests, builds a signed Release APK, computes `SHA256SUMS.txt`, and publishes a GitHub Release automatically.
 
 ### Option A — Publish a Release by Pushing a Tag
 
@@ -170,17 +170,48 @@ git push origin v1.0.0
 3. Enter a version tag (e.g., `v1.0.0`) and click **Run workflow**.
 4. In a couple of minutes, your release appears under **Releases** with a downloadable `.apk` and checksum file.
 
-### Optional: Production Release Signing via GitHub Secrets
+### Required: Release Signing Setup via GitHub Secrets
 
-Out of the box, the workflow automatically produces an installable APK right away. When you are ready to sign releases with your own private Android upload keystore, add these 3 repository secrets under **Settings → Secrets and variables → Actions**:
+Every release must be signed with the **same persistent upload keystore** so Android allows updating from one version to the next in-place without uninstalling or losing app data/widgets. The **Release APK** workflow will fail fast if any of these 3 secrets are missing under **Settings → Secrets and variables → Actions**:
 
 | Secret Name | Description |
 | :--- | :--- |
-| `RELEASE_KEYSTORE_BASE64` | Base64-encoded `.jks` keystore (`base64 -w 0 my-upload-key.jks`) with key alias `upload` |
+| `RELEASE_KEYSTORE_BASE64` | Base64-encoded `.jks` keystore with key alias `upload` |
 | `STORE_PASSWORD` | Your keystore password |
-| `KEY_PASSWORD` | Your `upload` key password |
+| `KEY_PASSWORD` | Your `upload` key password (same as `STORE_PASSWORD` for PKCS12 keystores) |
 
-Once those secrets are configured, the **Release APK** workflow automatically builds and attaches a production-signed `Selah-vX.Y.Z-release.apk`.
+#### 1. Generate a Persistent Upload Keystore Locally
+
+```bash
+keytool -genkeypair -v \
+  -keystore my-upload-key.jks \
+  -storetype PKCS12 \
+  -alias upload \
+  -keyalg RSA -keysize 2048 \
+  -validity 10000 \
+  -dname "CN=Selah, O=Selah, C=US"
+```
+
+> **Important:** Back up `my-upload-key.jks` and its password in a secure offline location (e.g. a password manager). **Never commit the keystore to Git.** Note that PKCS12 keystores require `STORE_PASSWORD` and `KEY_PASSWORD` to match.
+
+#### 2. Base64-Encode the Keystore
+
+- **Linux:**
+  ```bash
+  base64 -w 0 my-upload-key.jks
+  ```
+- **macOS:**
+  ```bash
+  base64 -i my-upload-key.jks | tr -d '\n'
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes("my-upload-key.jks"))
+  ```
+
+#### 3. Add the Secrets to GitHub
+
+Add `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` under **Settings → Secrets and variables → Actions → New repository secret**. Once configured, the **Release APK** workflow builds and attaches a signed `Selah-vX.Y.Z.apk` with a consistent certificate signature on every release.
 
 ### Full Bible reader
 
