@@ -171,4 +171,14 @@
     <string name="unit_hours">%1$d ч</string>
     <string name="unit_minutes">%1$d мин</string>
     <string name="widget_exact_alarm">Разрешить точный таймер</string>
+
+    <!-- Background battery policy -->
+    <string name="battery_prompt_title">Разрешить Selah работать в фоне?</string>
+    <string name="battery_prompt_body">Чтобы виджеты обновлялись надёжнее, разрешите Selah работать без ограничений батареи. Это необязательно — изменить разрешение можно позже в настройках виджетов.</string>
+    <string name="battery_allow_button">Разрешить без ограничений</string>
+    <string name="battery_later_button">Не сейчас</string>
+    <string name="battery_status_allowed">Фоновая работа не ограничена</string>
+    <string name="battery_status_limited">Оптимизация батареи включена</string>
+    <string name="battery_status_allowed_body">Android разрешено не ограничивать фоновую работу Selah.</string>
+    <string name="battery_status_limited_body">Android может задерживать фоновые задачи и автоматическое обновление виджетов. Разрешите работу без ограничений для большей надёжности.</string>
 </resources>
