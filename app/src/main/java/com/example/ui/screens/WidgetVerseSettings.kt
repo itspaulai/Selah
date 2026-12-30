@@ -4,18 +4,25 @@ import android.app.AlarmManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Switch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -24,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -44,6 +52,17 @@ import com.example.widget.WidgetVerses
 fun WidgetVerseSettings(prefs: SelahPreferences) {
     val viewModel: SelahViewModel = viewModel()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var batteryAllowed by remember { mutableStateOf(isBatteryOptimizationIgnored(context)) }
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                batteryAllowed = isBatteryOptimizationIgnored(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var custom by remember(prefs.rotationMinutes) { mutableStateOf(prefs.rotationMinutes.toString()) }
     var words by remember(prefs.widgetWords) { mutableStateOf(prefs.widgetWords) }
     val preview by produceState("", prefs.widgetFullBible, prefs.widgetWords, prefs.widgetWordShare, prefs.translation, prefs.rotationMinutes) {
@@ -54,6 +73,36 @@ fun WidgetVerseSettings(prefs: SelahPreferences) {
         viewModel.setWidgetVerseRule(full, words.trim(), share)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = if (batteryAllowed) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.errorContainer
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        stringResource(if (batteryAllowed) R.string.battery_status_allowed else R.string.battery_status_limited),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        stringResource(if (batteryAllowed) R.string.battery_status_allowed_body else R.string.battery_status_limited_body),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (!batteryAllowed) {
+                        Button(onClick = {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    Uri.parse("package:${context.packageName}")
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }) { Text(stringResource(R.string.battery_allow_button)) }
+                    }
+                }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(!prefs.widgetFullBible, { save(full = false) }, { Text(stringResource(R.string.widget_source_library)) })
             FilterChip(prefs.widgetFullBible, { save(full = true) }, { Text(stringResource(R.string.widget_source_bible)) })
@@ -108,6 +157,12 @@ fun WidgetVerseSettings(prefs: SelahPreferences) {
         Button(onClick = { save(); applyCustom() }) { Text(stringResource(R.string.widget_apply)) }
         Text(preview, style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+private fun isBatteryOptimizationIgnored(context: android.content.Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+    val powerManager = context.getSystemService(PowerManager::class.java) ?: return false
+    return powerManager.isIgnoringBatteryOptimizations(context.packageName)
 }
 
 @Composable
