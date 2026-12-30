@@ -6,6 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.Build
+import android.os.PowerManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -31,6 +35,8 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -41,6 +47,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -178,6 +185,21 @@ private fun SelahApp(
     var showOfflineBible by rememberSaveable { mutableStateOf(false) }
     var showTranslationSheet by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showBatteryDialog by remember { mutableStateOf(false) }
+
+    // Ask once on the first app launch. The user can always change this later
+    // from Widget Studio; declining never blocks the app.
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val powerManager = activityContext.getSystemService(PowerManager::class.java)
+            val prefs = activityContext.getSharedPreferences("selah_runtime", Context.MODE_PRIVATE)
+            if (powerManager?.isIgnoringBatteryOptimizations(activityContext.packageName) != true &&
+                !prefs.getBoolean("battery_prompt_seen", false)
+            ) {
+                showBatteryDialog = true
+            }
+        }
+    }
 
     val copiedMsg = stringResource(R.string.snackbar_copied)
     val savedMsg = stringResource(R.string.snackbar_saved)
@@ -363,6 +385,39 @@ private fun SelahApp(
                 }
             }
         }
+    }
+
+    if (showBatteryDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                activityContext.getSharedPreferences("selah_runtime", Context.MODE_PRIVATE)
+                    .edit().putBoolean("battery_prompt_seen", true).apply()
+                showBatteryDialog = false
+            },
+            title = { Text(stringResource(R.string.battery_prompt_title)) },
+            text = { Text(stringResource(R.string.battery_prompt_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    activityContext.getSharedPreferences("selah_runtime", Context.MODE_PRIVATE)
+                        .edit().putBoolean("battery_prompt_seen", true).apply()
+                    showBatteryDialog = false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        val request = Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:${activityContext.packageName}")
+                        )
+                        activityContext.startActivity(request)
+                    }
+                }) { Text(stringResource(R.string.battery_allow_button)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    activityContext.getSharedPreferences("selah_runtime", Context.MODE_PRIVATE)
+                        .edit().putBoolean("battery_prompt_seen", true).apply()
+                    showBatteryDialog = false
+                }) { Text(stringResource(R.string.battery_later_button)) }
+            }
+        )
     }
 
     if (showTranslationSheet) {
