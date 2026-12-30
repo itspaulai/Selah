@@ -30,13 +30,13 @@ val GoogleSansFlexFontFamily = FontFamily(
 )
 
 fun editorialSerifFontFamily(language: AppLanguage): FontFamily =
-    if (language == AppLanguage.BULGARIAN) FontFamily.Serif else NewsreaderFontFamily
+    if (language.isCyrillic) FontFamily.Serif else NewsreaderFontFamily
 
 fun uiSansFontFamily(language: AppLanguage): FontFamily =
-    if (language == AppLanguage.BULGARIAN) FontFamily.SansSerif else GoogleSansFlexFontFamily
+    if (language.isCyrillic) FontFamily.SansSerif else GoogleSansFlexFontFamily
 
 fun bodySansFontFamily(language: AppLanguage): FontFamily =
-    if (language == AppLanguage.BULGARIAN) FontFamily.SansSerif else PlusJakartaSansFontFamily
+    if (language.isCyrillic) FontFamily.SansSerif else PlusJakartaSansFontFamily
 
 fun selahTypographyFor(language: AppLanguage): Typography {
     val serif = editorialSerifFontFamily(language)

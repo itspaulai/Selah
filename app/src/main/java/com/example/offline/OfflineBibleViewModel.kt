@@ -24,23 +24,23 @@ internal class OfflineBibleViewModel(app: Application) : AndroidViewModel(app) {
     private var loadJob: Job? = null
 
     fun open(language: String) {
-        if (loadJob?.isActive == true || state.value.bible != null) return
+        if (loadJob?.isActive == true) return
         loadJob = viewModelScope.launch {
             attempt(R.string.bible_load_failed) {
-                val saved = prefs.getSnapshot().offlineBibleEdition
-                val initial = OfflineEdition.entries.firstOrNull { it.asset == saved } ?: when (language) {
-                    "ru" -> OfflineEdition.RUSSIAN
-                    "es" -> OfflineEdition.SPANISH
-                    "fr" -> OfflineEdition.FRENCH_SBL
-                    "bg" -> OfflineEdition.BULGARIAN
-                    else -> OfflineEdition.ENGLISH
-                }
+                val snapshot = prefs.getSnapshot()
+                val saved = snapshot.offlineBibleEdition ?: snapshot.translation.offlineAsset
+                if (state.value.bible?.edition?.asset == saved) return@attempt
+                val initial = OfflineEdition.entries.firstOrNull { it.asset == saved } ?: OfflineEdition.ENGLISH
                 load(if (initial == OfflineEdition.IMPORTED && !source.hasImported) OfflineEdition.ENGLISH else initial)
             }
         }
     }
 
-    fun select(edition: OfflineEdition) = runIfIdle(R.string.bible_load_failed) { load(edition) }
+    fun select(edition: OfflineEdition) = runIfIdle(R.string.bible_load_failed) {
+        load(edition)
+        prefs.followEdition(edition.asset)
+        SelahWidgetUpdater.updateAllWidgets(getApplication())
+    }
 
     fun importUsfm(uri: Uri) = runIfIdle(R.string.bible_import_failed) {
         val bible = withContext(Dispatchers.IO) { source.importUsfm(uri) }

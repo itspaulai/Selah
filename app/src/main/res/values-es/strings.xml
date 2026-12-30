@@ -1,0 +1,182 @@
+<resources>
+    <string name="app_name">Selah</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Hoy</string>
+    <string name="nav_widget">Widget</string>
+    <string name="nav_library">Biblioteca</string>
+
+    <!-- Widget Provider Labels & Descriptions -->
+    <string name="widget_small_label">Selah · Pequeño (2×2)</string>
+    <string name="widget_small_description">Versículo diario compacto con colores Material You.</string>
+    <string name="widget_medium_label">Selah · Mediano (4×2)</string>
+    <string name="widget_medium_description">Versículo diario con colores adaptables.</string>
+    <string name="widget_large_label">Selah · Grande (4×4)</string>
+    <string name="widget_large_description">Versículo diario amplio con formas expresivas.</string>
+
+    <!-- Today Screen -->
+    <string name="today_badge">Versículo del día</string>
+    <string name="action_read_chapter">Leer en contexto</string>
+    <string name="action_favorite_add">Guardar versículo</string>
+    <string name="action_favorite_remove">Quitar de guardados</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_saved">Guardado</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_copy">Copiar</string>
+    <string name="share_chooser_title">Compartir versículo</string>
+    <string name="snackbar_copied">Versículo copiado</string>
+    <string name="snackbar_saved">Añadido a favoritos</string>
+    <string name="snackbar_removed">Eliminado de favoritos</string>
+    <string name="today_widget_promo_title">Widget de inicio</string>
+    <string name="today_widget_promo_subtitle">Se actualiza cada día con los colores de tu fondo.</string>
+    <string name="today_widget_promo_action">Personalizar</string>
+    <string name="today_footer_note">Sin conexión · Privado · Se renueva cada mañana</string>
+    <string name="today_reflection_label">Tómate un momento de calma</string>
+
+    <!-- Widget Studio -->
+    <string name="widget_studio_title">Estudio de widgets</string>
+    <string name="widget_size_small">Pequeño</string>
+    <string name="widget_size_medium">Mediano</string>
+    <string name="widget_size_large">Grande</string>
+    <string name="widget_add_button">Añadir widget %1$s a la pantalla de inicio</string>
+    <string name="widget_pin_requested">Solicitud abierta: coloca el widget en tu pantalla.</string>
+    <string name="widget_pin_manual_title">Añade el widget desde la pantalla de inicio</string>
+    <string name="widget_pin_manual_body">Tu launcher no permite anclar con un toque. Mantén pulsado un espacio vacío, elige Widgets y selecciona Selah (pequeño, mediano o grande).</string>
+    <string name="widget_section_language">Idioma</string>
+    <string name="widget_section_language_subtitle">Interfaz y versículos</string>
+    <string name="widget_section_shape">Forma del widget</string>
+    <string name="widget_shape_all_button">Todas (%1$d)</string>
+    <string name="widget_shape_gallery_title">Formas expresivas</string>
+    <string name="widget_shape_gallery_subtitle">Elige entre %1$d formas Material 3</string>
+    <string name="widget_section_translation">Traducción de la Biblia</string>
+    <string name="widget_section_surface">Superficie del widget</string>
+    <string name="widget_section_typography">Tipografía y tamaño</string>
+    <string name="widget_section_theme">Tema</string>
+    <string name="toggle_dynamic_color">Colores dinámicos</string>
+    <string name="toggle_dynamic_color_desc">Usa la paleta de tu fondo (Android 12+)</string>
+
+    <!-- Surface styles -->
+    <string name="surface_dynamic_tonal_label">Tonal dinámico</string>
+    <string name="surface_dynamic_tonal_desc">Superficie suave y equilibrada</string>
+    <string name="surface_dynamic_expressive_label">Acento expresivo</string>
+    <string name="surface_dynamic_expressive_desc">Color intenso Material You</string>
+    <string name="surface_high_contrast_label">Alto contraste</string>
+    <string name="surface_high_contrast_desc">Superficie limpia y legible</string>
+    <string name="surface_soft_glass_label">Translúcido suave</string>
+    <string name="surface_soft_glass_desc">Velo esmerilado sobre el fondo</string>
+
+    <!-- Font styles & Text scales -->
+    <string name="font_pixel_sans_label">Pixel Sans</string>
+    <string name="font_pixel_sans_desc">Sans moderna, como los widgets Pixel</string>
+    <string name="font_editorial_serif_label">Serif editorial</string>
+    <string name="font_editorial_serif_desc">Serif clásica de libro</string>
+    <string name="scale_compact">Compacto</string>
+    <string name="scale_comfortable">Equilibrado</string>
+    <string name="scale_large">Grande</string>
+
+    <!-- App Theme modes -->
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+
+    <!-- Themes -->
+    <string name="verse_theme_peace">Paz</string>
+    <string name="verse_theme_strength">Fortaleza</string>
+    <string name="verse_theme_wisdom">Sabiduría</string>
+    <string name="verse_theme_hope">Esperanza</string>
+    <string name="verse_theme_love">Amor</string>
+    <string name="verse_theme_gratitude">Gratitud</string>
+
+    <!-- 29 Material 3 Expressive Shape Names -->
+    <string name="shape_circle">Círculo</string>
+    <string name="shape_square">Cuadrado</string>
+    <string name="shape_slanted">Inclinado</string>
+    <string name="shape_arch">Arco</string>
+    <string name="shape_semicircle">Semicírculo</string>
+    <string name="shape_oval">Óvalo</string>
+    <string name="shape_pill">Píldora</string>
+    <string name="shape_triangle">Triángulo</string>
+    <string name="shape_arrow">Flecha</string>
+    <string name="shape_fan">Abanico</string>
+    <string name="shape_diamond">Rombo</string>
+    <string name="shape_clamshell">Concha</string>
+    <string name="shape_pentagon">Pentágono</string>
+    <string name="shape_gem">Gema</string>
+    <string name="shape_very_sunny">Muy soleado</string>
+    <string name="shape_sunny">Soleado</string>
+    <string name="shape_cookie_4">Galleta de 4 lados</string>
+    <string name="shape_cookie_6">Galleta de 6 lados</string>
+    <string name="shape_cookie_7">Galleta de 7 lados</string>
+    <string name="shape_cookie_9">Galleta de 9 lados</string>
+    <string name="shape_cookie_12">Galleta de 12 lados</string>
+    <string name="shape_clover_4">Trébol de 4 hojas</string>
+    <string name="shape_clover_8">Trébol de 8 hojas</string>
+    <string name="shape_burst">Estallido</string>
+    <string name="shape_soft_burst">Estallido suave</string>
+    <string name="shape_flower">Flor</string>
+    <string name="shape_puffy">Esponjoso</string>
+    <string name="shape_ghostish">Fantasma</string>
+    <string name="shape_bun">Bollo</string>
+
+    <!-- Library -->
+    <string name="library_title">Biblioteca bíblica</string>
+    <string name="library_search_hint">Buscar versículos, libros o temas</string>
+    <string name="library_filter_all">Todo</string>
+    <string name="library_filter_saved">Guardados</string>
+    <string name="library_badge_today">Hoy</string>
+    <string name="library_empty_saved_title">Aún no hay versículos guardados</string>
+    <string name="library_empty_saved_body">Toca el corazón en un versículo para tenerlo a mano.</string>
+    <string name="library_empty_search_title">Sin resultados</string>
+    <string name="library_empty_search_body">Prueba un libro como Salmos o una palabra como paz.</string>
+
+    <!-- Reader -->
+    <string name="reader_back">Atrás</string>
+    <string name="reader_highlighted_note">Versículo destacado</string>
+    <string name="reader_reading_in_context">%1$s en contexto</string>
+    <string name="reader_translation_sheet_title">Elegir traducción</string>
+    <string name="reader_translation_sheet_subtitle">Se aplica a la app y a los widgets.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_change_translation">Cambiar traducción</string>
+    <string name="cd_about_selah">Acerca de Selah</string>
+    <string name="cd_search_scriptures">Buscar en la Escritura</string>
+    <string name="cd_clear_search">Borrar búsqueda</string>
+    <string name="cd_selected">Seleccionado</string>
+
+    <!-- About / Privacy -->
+    <string name="about_title">Acerca de Selah</string>
+    <string name="about_body" formatted="false">Selah es una app serena y de código abierto para leer la Escritura cada día.\n\n• 100% sin conexión, sin permiso de internet\n• Sin cuentas, rastreo ni anuncios\n• Traducciones de dominio público: WEB, KJV, ASV, BBE, LSG, SBL, ББ40, Reina-Valera 1909 y Sinodal rusa\n• Widgets renovados a diario con colores Material You</string>
+    <string name="action_close">Cerrar</string>
+    <string name="tr_desc_web">Inglés moderno y claro</string>
+    <string name="tr_desc_kjv">Cadencia literaria clásica (1611)</string>
+    <string name="tr_desc_asv">Prosa fiel y solemne</string>
+    <string name="tr_desc_bbe">Inglés sencillo y accesible</string>
+    <string name="tr_desc_lsg">Traducción francesa clásica</string>
+    <string name="tr_desc_sbl">Francés moderno (borrador)</string>
+    <string name="tr_desc_bg40">Traducción búlgara clásica (1940)</string>
+    <string name="tr_desc_rv09">Traducción española clásica</string>
+    <string name="tr_desc_syn">Traducción rusa clásica</string>
+    <string name="widget_quotes">Citas del widget</string>
+    <string name="widget_quotes_subtitle">Qué mostrar y cada cuánto</string>
+    <string name="widget_source_library">1000 elegidos</string>
+    <string name="widget_source_bible">Toda la Biblia</string>
+    <string name="widget_words">Palabras preferidas, con comas</string>
+    <string name="widget_share">Con qué frecuencia mostrarlas</string>
+    <string name="widget_apply">Aplicar</string>
+    <string name="widget_rotation">Cambiar cada</string>
+    <string name="widget_rotation_custom">Otro, en minutos (1 o más)</string>
+    <string name="widget_sync_today">Sincronizar el versículo del día con el widget</string>
+    <string name="verse_for">Versículo para %1$s</string>
+    <string name="unit_days">%1$d d</string>
+    <string name="unit_hours">%1$d h</string>
+    <string name="unit_minutes">%1$d min</string>
+    <string name="widget_exact_alarm">Permitir temporizador exacto</string>
+<string name="battery_prompt_title">Permite que Selah funcione en segundo plano</string>
+<string name="battery_prompt_body">Para que los widgets se actualicen de forma más fiable, permite que Selah funcione sin restricciones de batería. Es opcional. Puedes cambiar esta opción más adelante en los ajustes de widgets.</string>
+<string name="battery_allow_button">Permitir uso sin restricciones</string>
+<string name="battery_later_button">Ahora no</string>
+<string name="battery_status_allowed">La actividad en segundo plano no tiene restricciones</string>
+<string name="battery_status_limited">La optimización de batería está activada</string>
+<string name="battery_status_allowed_body">Android permite que Selah funcione en segundo plano sin optimización de batería.</string>
+<string name="battery_status_limited_body">Android puede retrasar las tareas en segundo plano y las actualizaciones automáticas de los widgets. Permite el uso sin restricciones para mejorar la fiabilidad.</string>
+</resources>

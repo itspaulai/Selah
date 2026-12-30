@@ -1,0 +1,184 @@
+<resources>
+    <string name="app_name">Selah</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_widget">Виджет</string>
+    <string name="nav_library">Библиотека</string>
+
+    <!-- Widget Provider Labels & Descriptions -->
+    <string name="widget_small_label">Selah · Маленький (2×2)</string>
+    <string name="widget_small_description">Компактный стих дня со ссылкой в цветах Material You.</string>
+    <string name="widget_medium_label">Selah · Средний (4×2)</string>
+    <string name="widget_medium_description">Стих дня со ссылкой и адаптивными цветами.</string>
+    <string name="widget_large_label">Selah · Большой (4×4)</string>
+    <string name="widget_large_description">Просторный стих дня с выразительными формами.</string>
+
+    <!-- Today Screen -->
+    <string name="today_badge">Стих дня</string>
+    <string name="action_read_chapter">Читать в контексте</string>
+    <string name="action_favorite_add">Сохранить стих</string>
+    <string name="action_favorite_remove">Убрать из сохранённых</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_saved">Сохранено</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_copy">Копировать</string>
+    <string name="share_chooser_title">Поделиться стихом</string>
+    <string name="snackbar_copied">Стих скопирован</string>
+    <string name="snackbar_saved">Добавлено в избранное</string>
+    <string name="snackbar_removed">Удалено из избранного</string>
+    <string name="today_widget_promo_title">Виджет на главном экране</string>
+    <string name="today_widget_promo_subtitle">Обновляется каждый день в цветах ваших обоев.</string>
+    <string name="today_widget_promo_action">Настроить</string>
+    <string name="today_footer_note">Офлайн · Приватно · Обновляется каждое утро</string>
+    <string name="today_reflection_label">Остановитесь на минуту в тишине</string>
+
+    <!-- Widget Studio -->
+    <string name="widget_studio_title">Студия виджетов</string>
+    <string name="widget_size_small">Маленький</string>
+    <string name="widget_size_medium">Средний</string>
+    <string name="widget_size_large">Большой</string>
+    <string name="widget_add_button">Добавить виджет «%1$s» на главный экран</string>
+    <string name="widget_pin_requested">Запрос открыт — разместите виджет на экране.</string>
+    <string name="widget_pin_manual_title">Добавьте виджет с главного экрана</string>
+    <string name="widget_pin_manual_body">Лаунчер не поддерживает добавление в одно касание. Удерживайте пустое место на экране, откройте «Виджеты» и выберите Selah (маленький, средний или большой).</string>
+    <string name="widget_section_language">Язык</string>
+    <string name="widget_section_language_subtitle">Интерфейс и стихи Библии</string>
+    <string name="widget_section_shape">Форма виджета</string>
+    <string name="widget_shape_all_button">Все (%1$d)</string>
+    <string name="widget_shape_gallery_title">Выразительные формы</string>
+    <string name="widget_shape_gallery_subtitle">Форм Material 3 для стиха дня: %1$d</string>
+    <string name="widget_section_translation">Перевод Библии</string>
+    <string name="widget_section_surface">Фон виджета</string>
+    <string name="widget_section_typography">Шрифт и размер</string>
+    <string name="widget_section_theme">Тема приложения</string>
+    <string name="toggle_dynamic_color">Динамические цвета обоев</string>
+    <string name="toggle_dynamic_color_desc">Палитра ваших обоев (Android 12+)</string>
+
+    <!-- Surface styles -->
+    <string name="surface_dynamic_tonal_label">Динамический тональный</string>
+    <string name="surface_dynamic_tonal_desc">Мягкий фон в цветах обоев</string>
+    <string name="surface_dynamic_expressive_label">Выразительный акцент</string>
+    <string name="surface_dynamic_expressive_desc">Насыщенная заливка Material You</string>
+    <string name="surface_high_contrast_label">Чёткий контраст</string>
+    <string name="surface_high_contrast_desc">Чистый легкочитаемый фон</string>
+    <string name="surface_soft_glass_label">Полупрозрачный</string>
+    <string name="surface_soft_glass_desc">Лёгкая матовая вуаль поверх обоев</string>
+
+    <!-- Font styles & Text scales -->
+    <string name="font_pixel_sans_label">Pixel Sans</string>
+    <string name="font_pixel_sans_desc">Современный шрифт, как в виджетах Pixel</string>
+    <string name="font_editorial_serif_label">Книжная антиква</string>
+    <string name="font_editorial_serif_desc">Классический шрифт с засечками</string>
+    <string name="scale_compact">Компактный</string>
+    <string name="scale_comfortable">Обычный</string>
+    <string name="scale_large">Крупный</string>
+
+    <!-- App Theme modes -->
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+
+    <!-- Themes -->
+    <string name="verse_theme_peace">Покой</string>
+    <string name="verse_theme_strength">Сила</string>
+    <string name="verse_theme_wisdom">Мудрость</string>
+    <string name="verse_theme_hope">Надежда</string>
+    <string name="verse_theme_love">Любовь</string>
+    <string name="verse_theme_gratitude">Благодарность</string>
+
+    <!-- 29 Material 3 Expressive Shape Names -->
+    <string name="shape_circle">Круг</string>
+    <string name="shape_square">Квадрат</string>
+    <string name="shape_slanted">Наклонный</string>
+    <string name="shape_arch">Арка</string>
+    <string name="shape_semicircle">Полукруг</string>
+    <string name="shape_oval">Овал</string>
+    <string name="shape_pill">Капсула</string>
+    <string name="shape_triangle">Треугольник</string>
+    <string name="shape_arrow">Стрелка</string>
+    <string name="shape_fan">Веер</string>
+    <string name="shape_diamond">Ромб</string>
+    <string name="shape_clamshell">Ракушка</string>
+    <string name="shape_pentagon">Пятиугольник</string>
+    <string name="shape_gem">Самоцвет</string>
+    <string name="shape_very_sunny">Яркое солнце</string>
+    <string name="shape_sunny">Солнце</string>
+    <string name="shape_cookie_4">Печенье, 4 грани</string>
+    <string name="shape_cookie_6">Печенье, 6 граней</string>
+    <string name="shape_cookie_7">Печенье, 7 граней</string>
+    <string name="shape_cookie_9">Печенье, 9 граней</string>
+    <string name="shape_cookie_12">Печенье, 12 граней</string>
+    <string name="shape_clover_4">Клевер, 4 листа</string>
+    <string name="shape_clover_8">Клевер, 8 листьев</string>
+    <string name="shape_burst">Вспышка</string>
+    <string name="shape_soft_burst">Мягкая вспышка</string>
+    <string name="shape_flower">Цветок</string>
+    <string name="shape_puffy">Пышный</string>
+    <string name="shape_ghostish">Призрак</string>
+    <string name="shape_bun">Булочка</string>
+
+    <!-- Library -->
+    <string name="library_title">Библиотека Писания</string>
+    <string name="library_search_hint">Поиск стихов, книг и тем</string>
+    <string name="library_filter_all">Все</string>
+    <string name="library_filter_saved">Сохранённые</string>
+    <string name="library_badge_today">Сегодня</string>
+    <string name="library_empty_saved_title">Пока нет сохранённых стихов</string>
+    <string name="library_empty_saved_body">Нажмите на сердечко у стиха, чтобы вернуться к нему позже.</string>
+    <string name="library_empty_search_title">Ничего не найдено</string>
+    <string name="library_empty_search_body">Попробуйте название книги (Псалтирь, Притчи) или слово «мир», «сила».</string>
+
+    <!-- Reader -->
+    <string name="reader_back">Назад</string>
+    <string name="reader_highlighted_note">Избранный стих</string>
+    <string name="reader_reading_in_context">%1$s в контексте</string>
+    <string name="reader_translation_sheet_title">Выбор перевода</string>
+    <string name="reader_translation_sheet_subtitle">Действует в приложении и в виджетах.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_change_translation">Сменить перевод Библии</string>
+    <string name="cd_about_selah">О Selah</string>
+    <string name="cd_search_scriptures">Поиск по Писанию</string>
+    <string name="cd_clear_search">Очистить поиск</string>
+    <string name="cd_selected">Выбрано</string>
+
+    <!-- About / Privacy -->
+    <string name="about_title">О Selah</string>
+    <string name="about_body" formatted="false">Selah — спокойное открытое приложение для ежедневного чтения Писания.\n\n• Полностью офлайн, без доступа в интернет\n• Без аккаунтов, слежки и рекламы\n• Переводы в общественном достоянии: WEB, KJV, ASV, BBE, LSG, SBL, ББ40, Reina-Valera 1909 и Синодальный\n• Ежедневное обновление виджетов в цветах Material You</string>
+    <string name="action_close">Закрыть</string>
+    <string name="tr_desc_web">Ясный современный английский</string>
+    <string name="tr_desc_kjv">Классический литературный слог (1611)</string>
+    <string name="tr_desc_asv">Точная и торжественная проза</string>
+    <string name="tr_desc_bbe">Простой и доступный английский</string>
+    <string name="tr_desc_lsg">Классический французский перевод</string>
+    <string name="tr_desc_sbl">Современный французский (черновик)</string>
+    <string name="tr_desc_bg40">Классический болгарский перевод (1940)</string>
+    <string name="tr_desc_rv09">Классический испанский перевод</string>
+    <string name="tr_desc_syn">Классический русский перевод</string>
+    <string name="widget_quotes">Цитаты в виджете</string>
+    <string name="widget_quotes_subtitle">Что и как часто показывать</string>
+    <string name="widget_source_library">1000 избранных</string>
+    <string name="widget_source_bible">Вся Библия</string>
+    <string name="widget_words">Любимые слова через запятую</string>
+    <string name="widget_share">Как часто их показывать</string>
+    <string name="widget_apply">Применить</string>
+    <string name="widget_rotation">Менять каждые</string>
+    <string name="widget_rotation_custom">Своё, в минутах (от 1)</string>
+    <string name="widget_sync_today">Синхронизировать стих дня с виджетом</string>
+    <string name="verse_for">Слово на %1$s</string>
+    <string name="unit_days">%1$d дн</string>
+    <string name="unit_hours">%1$d ч</string>
+    <string name="unit_minutes">%1$d мин</string>
+    <string name="widget_exact_alarm">Разрешить точный таймер</string>
+
+    <!-- Background battery policy -->
+    <string name="battery_prompt_title">Разрешить Selah работать в фоне?</string>
+    <string name="battery_prompt_body">Чтобы виджеты обновлялись надёжнее, разрешите Selah работать без ограничений батареи. Это необязательно — изменить разрешение можно позже в настройках виджетов.</string>
+    <string name="battery_allow_button">Разрешить без ограничений</string>
+    <string name="battery_later_button">Не сейчас</string>
+    <string name="battery_status_allowed">Фоновая работа не ограничена</string>
+    <string name="battery_status_limited">Оптимизация батареи включена</string>
+    <string name="battery_status_allowed_body">Android разрешено не ограничивать фоновую работу Selah.</string>
+    <string name="battery_status_limited_body">Android может задерживать фоновые задачи и автоматическое обновление виджетов. Разрешите работу без ограничений для большей надёжности.</string>
+</resources>

@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,12 +58,13 @@ fun TranslationPickerSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    val appLocale = appLocaleValues()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-    ) {
+    ) { CompositionLocalProvider(*appLocale) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -89,30 +93,7 @@ fun TranslationPickerSheet(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("sheet_language_selector")
-            ) {
-                AppLanguage.entries.forEachIndexed { index, language ->
-                    SegmentedButton(
-                        selected = selectedLanguage == language,
-                        onClick = { onSelectLanguage(language) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = AppLanguage.entries.size
-                        ),
-                        modifier = Modifier.testTag("sheet_language_${language.id}")
-                    ) {
-                        Text(
-                            text = language.nativeName,
-                            fontFamily = bodySansFontFamily(language),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
+            LanguageChips(selectedLanguage, onSelectLanguage, "sheet_language")
 
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -190,8 +171,8 @@ fun TranslationPickerSheet(
                                     }
                                 )
                                 Text(
-                                    text = translation.description,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = itemFont),
+                                    text = stringResource(translation.descriptionRes),
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = if (isSelected) {
                                         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                     } else {
@@ -213,41 +194,59 @@ fun TranslationPickerSheet(
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
 fun AboutSelahDialog(onDismiss: () -> Unit) {
+    val appLocale = appLocaleValues()
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = {
+        icon = { CompositionLocalProvider(*appLocale) {
             Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = stringResource(R.string.cd_about_selah),
                 tint = MaterialTheme.colorScheme.primary
             )
-        },
-        title = {
+        } },
+        title = { CompositionLocalProvider(*appLocale) {
             Text(
                 text = stringResource(R.string.about_title),
                 style = MaterialTheme.typography.headlineSmall
             )
-        },
-        text = {
+        } },
+        text = { CompositionLocalProvider(*appLocale) {
             Text(
                 text = stringResource(R.string.about_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        },
-        confirmButton = {
+        } },
+        confirmButton = { CompositionLocalProvider(*appLocale) {
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("about_dialog_close_button")
             ) {
                 Text(stringResource(R.string.action_close))
             }
-        },
+        } },
         shape = RoundedCornerShape(28.dp)
     )
+}
+
+@Composable
+fun LanguageChips(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, tag: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("${tag}_selector"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        AppLanguage.entries.forEach { language ->
+            FilterChip(
+                selected = selected == language,
+                onClick = { onSelect(language) },
+                label = { Text(language.nativeName, fontFamily = bodySansFontFamily(language)) },
+                modifier = Modifier.testTag("${tag}_${language.id}")
+            )
+        }
+    }
 }

@@ -5,62 +5,104 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import com.example.data.SelahPreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 object DailyVerseScheduler {
 
-    const val ACTION_DAILY_VERSE_REFRESH = "com.example.action.DAILY_VERSE_REFRESH"
+    const val ACTION_DAILY_VERSE_REFRESH =
+        "com.example.action.DAILY_VERSE_REFRESH"
+
     private const val ALARM_REQUEST_CODE = 7021
 
     fun scheduleDailyRefresh(context: Context) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val intent = Intent(context, DailyVerseBroadcastReceiver::class.java).apply {
-            action = ACTION_DAILY_VERSE_REFRESH
+        CoroutineScope(Dispatchers.IO).launch {
+            scheduleNow(context.applicationContext)
         }
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
+    }
+
+    suspend fun scheduleNow(context: Context) {
+        val app = context.applicationContext
+        val alarm = app.getSystemService(Context.ALARM_SERVICE)
+            as? AlarmManager ?: return
+
+        val intent = Intent(app, DailyVerseBroadcastReceiver::class.java)
+            .setAction(ACTION_DAILY_VERSE_REFRESH)
+
+        val pending = PendingIntent.getBroadcast(
+            app,
             ALARM_REQUEST_CODE,
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                PendingIntent.FLAG_IMMUTABLE
         )
 
-        val nextMidnight = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 1)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
+        val minutes = SelahPreferencesRepository(app)
+            .getSnapshot().rotationMinutes.coerceAtLeast(1)
+
+        val triggerAt = System.currentTimeMillis() +
+            WidgetVerses.millisToNextChange(minutes) + 1000L
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !alarm.canScheduleExactAlarms()
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarm.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    pending
+                )
+            } else {
+                alarm.setWindow(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    60_000L,
+                    pending
+                )
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarm.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAt,
+                pending
+            )
+        } else {
+            alarm.setExact(
+                AlarmManager.RTC_WAKEUP,
+                triggerAt,
+                pending
+            )
         }
-
-        // Uses battery-friendly inexact repeating alarm — zero restricted permissions required.
-        alarmManager.setInexactRepeating(
-            AlarmManager.RTC,
-            nextMidnight.timeInMillis,
-            AlarmManager.INTERVAL_DAY,
-            pendingIntent
-        )
     }
 }
 
 class DailyVerseBroadcastReceiver : BroadcastReceiver() {
+
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
-        if (action == Intent.ACTION_DATE_CHANGED ||
+
+        val shouldRefresh = action == Intent.ACTION_DATE_CHANGED ||
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED ||
-            action == DailyVerseScheduler.ACTION_DAILY_VERSE_REFRESH
-        ) {
-            val pendingResult = goAsync()
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    SelahWidgetUpdater.updateAllWidgets(context)
-                    DailyVerseScheduler.scheduleDailyRefresh(context)
-                } finally {
-                    pendingResult.finish()
-                }
+            action == Intent.ACTION_BOOT_COMPLETED ||
+            action == Intent.ACTION_MY_PACKAGE_REPLACED ||
+            action == DailyVerseScheduler.ACTION_DAILY_VERSE_REFRESH ||
+            action ==
+                "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+
+        if (!shouldRefresh) return
+
+        val result = goAsync()
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                SelahWidgetUpdater.updateAllWidgets(context)
+                DailyVerseScheduler.scheduleNow(context)
+            } finally {
+                result.finish()
             }
         }
     }

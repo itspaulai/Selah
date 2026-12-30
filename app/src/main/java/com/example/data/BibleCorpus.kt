@@ -1,5 +1,6 @@
 package com.example.data
 
+import com.example.widget.WidgetVerses
 import android.content.Context
 import com.example.model.AppLanguage
 import com.example.model.BibleTranslation
@@ -8,6 +9,9 @@ import com.example.model.BibleTranslation.BBE
 import com.example.model.BibleTranslation.BG40
 import com.example.model.BibleTranslation.KJV
 import com.example.model.BibleTranslation.LSG
+import com.example.model.BibleTranslation.RV09
+import com.example.model.BibleTranslation.SBL
+import com.example.model.BibleTranslation.SYN
 import com.example.model.BibleTranslation.WEB
 import com.example.model.ChapterVerse
 import com.example.model.DailyVerse
@@ -34,7 +38,8 @@ object BibleCorpus {
         val verses: List<DailyVerse>,
         val byId: Map<String, DailyVerse>,
         val passagePool: Map<String, Array<String>>,
-        val contextSpecs: Map<String, ContextSpec>
+        val contextSpecs: Map<String, ContextSpec>,
+        val ruNumbers: Map<String, Int>
     )
 
     @Volatile
@@ -104,6 +109,7 @@ object BibleCorpus {
 
     fun getById(id: String?): DailyVerse? {
         if (id.isNullOrBlank()) return null
+        WidgetVerses.cache[id]?.let { return it }
         val current = loaded
         return if (current != null) {
             current.byId[id]
@@ -122,13 +128,16 @@ object BibleCorpus {
             BBE -> 3
             LSG -> 4
             BG40 -> 5
+            RV09 -> 6
+            SYN -> 7
+            SBL -> 8
         }
         return spec.entries.mapNotNull { (verseNum, isFeatured) ->
             val key = "${spec.bookIndex}:${spec.chapter}:$verseNum"
             val texts = current.passagePool[key] ?: return@mapNotNull null
-            if (tIdx >= texts.size) return@mapNotNull null
+            if (tIdx >= texts.size || texts[tIdx].isBlank()) return@mapNotNull null
             ChapterVerse(
-                number = verseNum,
+                number = if (translation == SYN) current.ruNumbers[key] ?: verseNum else verseNum,
                 text = texts[tIdx],
                 isFeatured = isFeatured
             )
@@ -142,7 +151,8 @@ object BibleCorpus {
         val pattern = when (language) {
             AppLanguage.ENGLISH -> "EEEE, MMMM d"
             AppLanguage.FRENCH -> "EEEE d MMMM"
-            AppLanguage.BULGARIAN -> "EEEE, d MMMM"
+            AppLanguage.BULGARIAN, AppLanguage.RUSSIAN -> "EEEE, d MMMM"
+            AppLanguage.SPANISH -> "EEEE, d 'de' MMMM"
         }
         val formatter = SimpleDateFormat(pattern, language.locale)
         val formatted = formatter.format(calendar.time)
@@ -157,11 +167,14 @@ object BibleCorpus {
     ): String {
         val pattern = when (language) {
             AppLanguage.ENGLISH -> "MMM d"
-            AppLanguage.FRENCH, AppLanguage.BULGARIAN -> "d MMM"
+            else -> "d MMM"
         }
         val formatter = SimpleDateFormat(pattern, language.locale)
         return formatter.format(calendar.time).uppercase(language.locale)
     }
+
+    private fun c(root: JSONObject, table: String, heading: String): String =
+        root.optJSONObject(table)?.optString(heading)?.ifBlank { null } ?: heading
 
     private fun parseCorpus(jsonText: String): LoadedCorpus {
         val root = JSONObject(jsonText)
@@ -185,6 +198,9 @@ object BibleCorpus {
             val arr = poolObj.getJSONArray(key)
             poolMap[key] = Array(arr.length()) { idx -> arr.getString(idx) }
         }
+
+        val booksEs = root.getJSONArray("books_es")
+        val booksRu = root.getJSONArray("books_ru")
 
         val themes = VerseTheme.entries
         val versesArr = root.getJSONArray("verses")
@@ -212,7 +228,17 @@ object BibleCorpus {
             val bgText = item.optString("bg")
             if (bgText.isNotBlank()) translations[BG40] = bgText
 
+            for ((key, translation) in listOf("es" to RV09, "ru" to SYN, "sbl" to SBL)) {
+                val extra = item.optString(key)
+                if (extra.isNotBlank()) translations[translation] = extra
+            }
+
             val verse = DailyVerse(
+                bookEs = booksEs.getString(bookIndex),
+                bookRu = booksRu.getString(bookIndex),
+                refRu = item.optString("ru_ref").ifBlank { null },
+                chapterHeadingEs = c(root, "headings_es", heading),
+                chapterHeadingRu = c(root, "headings_ru", heading),
                 id = id,
                 book = books[bookIndex],
                 chapter = chapter,
@@ -241,7 +267,8 @@ object BibleCorpus {
             verses = verseList,
             byId = byId,
             passagePool = poolMap,
-            contextSpecs = specs
+            contextSpecs = specs,
+            ruNumbers = root.optJSONObject("ru_num")?.let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }.orEmpty()
         )
     }
 }

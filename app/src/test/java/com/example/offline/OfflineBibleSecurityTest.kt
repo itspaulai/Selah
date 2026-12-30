@@ -36,8 +36,17 @@ class OfflineBibleSecurityTest {
             "android.permission.MANAGE_EXTERNAL_STORAGE"
         )
         assertTrue("Unexpected forbidden permissions: ${requested intersect forbidden}", (requested intersect forbidden).isEmpty())
-        val allowed = setOf("${app.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
-        assertTrue("Unexpected extra permissions: ${requested - allowed}", (requested - allowed).isEmpty())
+val allowed = setOf(
+    "${app.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+    "android.permission.RECEIVE_BOOT_COMPLETED"
+)
+
+assertTrue(
+    "Unexpected extra permissions: ${requested - allowed}",
+    (requested - allowed).isEmpty()
+)
     }
 
     @Test

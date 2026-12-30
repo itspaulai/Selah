@@ -123,7 +123,7 @@ object SelahWidgetUpdater {
         val manager = AppWidgetManager.getInstance(appContext)
         val repo = SelahPreferencesRepository(appContext)
         val prefs = repo.getSnapshot()
-        val dailyVerse = BibleCorpus.getDailyVerse()
+        val dailyVerse = WidgetVerses.pick(appContext, prefs)
 
         updateProvider(appContext, manager, DailyVerseSmallWidgetProvider::class.java, WidgetSize.SMALL, dailyVerse, prefs)
         updateProvider(appContext, manager, DailyVerseMediumWidgetProvider::class.java, WidgetSize.MEDIUM, dailyVerse, prefs)
@@ -140,7 +140,7 @@ object SelahWidgetUpdater {
         BibleCorpus.ensureLoaded(appContext)
         val repo = SelahPreferencesRepository(appContext)
         val prefs = repo.getSnapshot()
-        val dailyVerse = BibleCorpus.getDailyVerse()
+        val dailyVerse = WidgetVerses.pick(appContext, prefs)
 
         for (widgetId in appWidgetIds) {
             val options = appWidgetManager.getAppWidgetOptions(widgetId)
@@ -166,7 +166,7 @@ object SelahWidgetUpdater {
         BibleCorpus.ensureLoaded(appContext)
         val repo = SelahPreferencesRepository(appContext)
         val prefs = repo.getSnapshot()
-        val dailyVerse = BibleCorpus.getDailyVerse()
+        val dailyVerse = WidgetVerses.pick(appContext, prefs)
         val resolvedOptions = options ?: appWidgetManager.getAppWidgetOptions(appWidgetId)
         val views = buildResponsiveRemoteViews(
             context = appContext,

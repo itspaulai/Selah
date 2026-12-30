@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.appLocaleValues
+import androidx.compose.runtime.CompositionLocalProvider
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -34,7 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material3.AlertDialog
@@ -94,9 +96,7 @@ fun WidgetStudioScreen(
     uiState: SelahUiState,
     onSelectPreviewSize: (WidgetSize) -> Unit,
     onRequestPinWidget: (WidgetSize) -> Boolean,
-    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectShape: (WidgetShape) -> Unit,
-    onSelectTranslation: (BibleTranslation) -> Unit,
     onSelectColorStyle: (WidgetColorStyle) -> Unit,
     onSelectFontStyle: (WidgetFontStyle) -> Unit,
     onSelectTextScale: (WidgetTextScale) -> Unit,
@@ -179,7 +179,7 @@ fun WidgetStudioScreen(
                     .testTag("add_widget_home_button")
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.AddToHomeScreen,
+                    imageVector = Icons.AutoMirrored.Rounded.AddToHomeScreen,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
@@ -244,123 +244,11 @@ fun WidgetStudioScreen(
                 }
             }
 
-            // Section 2: App & Verse Language
             StudioSectionCard(
-                title = stringResource(R.string.widget_section_language),
-                subtitle = stringResource(R.string.widget_section_language_subtitle)
+                title = stringResource(R.string.widget_quotes),
+                subtitle = stringResource(R.string.widget_quotes_subtitle)
             ) {
-                SingleChoiceSegmentedButtonRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("studio_language_selector")
-                ) {
-                    AppLanguage.entries.forEachIndexed { index, language ->
-                        SegmentedButton(
-                            selected = prefs.appLanguage == language,
-                            onClick = { onSelectLanguage(language) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = AppLanguage.entries.size
-                            ),
-                            modifier = Modifier.testTag("studio_language_${language.id}")
-                        ) {
-                            Text(
-                                text = language.nativeName,
-                                fontFamily = bodySansFontFamily(language),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Section 3: Bible Translation
-            StudioSectionCard(title = stringResource(R.string.widget_section_translation)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BibleTranslation.entries.chunked(2).forEach { rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            rowItems.forEach { translation ->
-                                val selected = prefs.translation == translation
-                                val itemFont = bodySansFontFamily(translation.language)
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .clickable { onSelectTranslation(translation) }
-                                        .testTag("studio_translation_${translation.name.lowercase()}"),
-                                    shape = RoundedCornerShape(20.dp),
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerLowest
-                                    },
-                                    border = BorderStroke(
-                                        width = if (selected) 1.5.dp else 1.dp,
-                                        color = if (selected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                        }
-                                    )
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = translation.code,
-                                                style = MaterialTheme.typography.titleMedium.copy(
-                                                    fontFamily = itemFont
-                                                ),
-                                                color = if (selected) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                }
-                                            )
-                                            if (selected) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Check,
-                                                    contentDescription = stringResource(R.string.cd_selected),
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                            } else {
-                                                Text(
-                                                    text = translation.language.id.uppercase(),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                                )
-                                            }
-                                        }
-                                        Text(
-                                            text = translation.displayName,
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                fontFamily = itemFont
-                                            ),
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                WidgetVerseSettings(prefs)
             }
 
             // Section 3: Widget Surface Style
@@ -476,7 +364,7 @@ fun WidgetStudioScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(
-                                        text = if (prefs.translation.language == AppLanguage.BULGARIAN) "Аа" else "Aa",
+                                        text = if (prefs.translation.language.isCyrillic) "Аа" else "Aa",
                                         fontFamily = if (fontStyle == WidgetFontStyle.EDITORIAL_SERIF) {
                                             editorialSerifFontFamily(prefs.translation.language)
                                         } else {
@@ -663,27 +551,29 @@ fun WidgetStudioScreen(
     }
 
     if (showManualPinDialog) {
+        val appLocale = appLocaleValues()
         AlertDialog(
             onDismissRequest = { showManualPinDialog = false },
-            title = { Text(stringResource(R.string.widget_pin_manual_title)) },
-            text = { Text(stringResource(R.string.widget_pin_manual_body)) },
-            confirmButton = {
+            title = { CompositionLocalProvider(*appLocale) { Text(stringResource(R.string.widget_pin_manual_title)) } },
+            text = { CompositionLocalProvider(*appLocale) { Text(stringResource(R.string.widget_pin_manual_body)) } },
+            confirmButton = { CompositionLocalProvider(*appLocale) {
                 TextButton(onClick = { showManualPinDialog = false }) {
                     Text(stringResource(R.string.action_close))
                 }
-            },
+            } },
             shape = RoundedCornerShape(28.dp)
         )
     }
 
     if (showShapeGallerySheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val appLocale = appLocaleValues()
         ModalBottomSheet(
             onDismissRequest = { showShapeGallerySheet = false },
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-        ) {
+        ) { CompositionLocalProvider(*appLocale) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -734,7 +624,7 @@ fun WidgetStudioScreen(
                     }
                 }
             }
-        }
+        } }
     }
 }
 

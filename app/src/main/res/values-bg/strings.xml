@@ -145,6 +145,38 @@
 
     <!-- About / Privacy -->
     <string name="about_title">Относно Selah</string>
-    <string name="about_body" formatted="false">Selah е спокойно приложение с отворен код за ежедневен библейски стих, създадено за поверителност и съсредоточеност.\n\n• 100% офлайн — не изисква достъп до интернет\n• Без профили, без проследяване, без реклами\n• Преводи в обществено достояние: Библия 1940 (ББ40), Louis Segond 1910 (LSG), World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) и Bible in Basic English (BBE)\n• Автоматично ежедневно обновяване на уиджета с динамични цветове Material You</string>
+    <string name="about_body" formatted="false">Selah е спокойно приложение с отворен код за ежедневен библейски стих, създадено за поверителност и съсредоточеност.\n\n• 100% офлайн — не изисква достъп до интернет\n• Без профили, без проследяване, без реклами\n• Преводи в обществено достояние: Библия 1940 (ББ40), SBL, RV09, SYN, Louis Segond 1910 (LSG), World English Bible (WEB), King James Version (KJV), American Standard Version (ASV) и Bible in Basic English (BBE)\n• Автоматично ежедневно обновяване на уиджета с динамични цветове Material You</string>
     <string name="action_close">Затвори</string>
+    <string name="tr_desc_web">Ясен съвременен английски</string>
+    <string name="tr_desc_kjv">Класически литературен стил (1611)</string>
+    <string name="tr_desc_asv">Точна и тържествена проза</string>
+    <string name="tr_desc_bbe">Прост и достъпен английски</string>
+    <string name="tr_desc_lsg">Класически френски превод</string>
+    <string name="tr_desc_sbl">Съвременен френски (чернова)</string>
+    <string name="tr_desc_bg40">Класически български превод (1940)</string>
+    <string name="tr_desc_rv09">Класически испански превод</string>
+    <string name="tr_desc_syn">Класически руски превод</string>
+    <string name="widget_quotes">Цитати в уиджета</string>
+    <string name="widget_quotes_subtitle">Какво и колко често</string>
+    <string name="widget_source_library">1000 избрани</string>
+    <string name="widget_source_bible">Цялата Библия</string>
+    <string name="widget_words">Думи, разделени със запетаи</string>
+    <string name="widget_share">Колко често да се показват</string>
+    <string name="widget_apply">Приложи</string>
+    <string name="widget_rotation">Сменя се на всеки</string>
+    <string name="widget_rotation_custom">Друго, в минути (поне 1)</string>
+    <string name="widget_sync_today">Синхронизирай стиха на деня с уиджета</string>
+    <string name="verse_for">Стих за %1$s</string>
+    <string name="unit_days">%1$d д</string>
+    <string name="unit_hours">%1$d ч</string>
+    <string name="unit_minutes">%1$d мин</string>
+    <string name="widget_exact_alarm">Разреши точен таймер</string>
+<string name="battery_prompt_title">Разрешете на Selah да работи във фонов режим</string>
+<string name="battery_prompt_body">За по-надеждно обновяване на уиджетите позволете на Selah да работи без ограничения за батерията. Това не е задължително. Можете да промените настройката по-късно в настройките на уиджетите.</string>
+<string name="battery_allow_button">Разрешаване без ограничения</string>
+<string name="battery_later_button">Не сега</string>
+<string name="battery_status_allowed">Фоновата активност не е ограничена</string>
+<string name="battery_status_limited">Оптимизацията на батерията е включена</string>
+<string name="battery_status_allowed_body">Android позволява на Selah да работи във фонов режим без ограничения за батерията.</string>
+<string name="battery_status_limited_body">Android може да забавя фоновите задачи и автоматичното обновяване на уиджетите. Разрешете работа без ограничения за по-надеждно обновяване.</string>
 </resources>
