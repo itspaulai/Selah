@@ -171,4 +171,12 @@
     <string name="unit_hours">%1$d h</string>
     <string name="unit_minutes">%1$d min</string>
     <string name="widget_exact_alarm">Autoriser le minuteur précis</string>
+<string name="battery_prompt_title">Autoriser Selah à fonctionner en arrière-plan</string>
+<string name="battery_prompt_body">Pour que les widgets se mettent à jour plus fiablement, autorisez Selah à fonctionner sans restriction de batterie. Cette autorisation est facultative. Vous pourrez la modifier plus tard dans les paramètres des widgets.</string>
+<string name="battery_allow_button">Autoriser sans restriction</string>
+<string name="battery_later_button">Pas maintenant</string>
+<string name="battery_status_allowed">L’activité en arrière-plan est sans restriction</string>
+<string name="battery_status_limited">L’optimisation de la batterie est activée</string>
+<string name="battery_status_allowed_body">Android autorise Selah à fonctionner en arrière-plan sans optimisation de la batterie.</string>
+<string name="battery_status_limited_body">Android peut retarder les tâches en arrière-plan et les mises à jour automatiques des widgets. Autorisez l’utilisation sans restriction pour améliorer la fiabilité.</string>
 </resources>
