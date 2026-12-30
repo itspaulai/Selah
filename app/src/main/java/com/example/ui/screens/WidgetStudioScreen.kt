@@ -95,13 +95,13 @@ fun WidgetStudioScreen(
     uiState: SelahUiState,
     onSelectPreviewSize: (WidgetSize) -> Unit,
     onRequestPinWidget: (WidgetSize) -> Boolean,
-    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectShape: (WidgetShape) -> Unit,
-    onSelectTranslation: (BibleTranslation) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectColorStyle: (WidgetColorStyle) -> Unit,
     onSelectFontStyle: (WidgetFontStyle) -> Unit,
     onSelectTextScale: (WidgetTextScale) -> Unit,
     onSelectThemeMode: (AppThemeMode) -> Unit,
+    onSelectTranslation: (BibleTranslation) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
     onOpenReader: (String) -> Unit,
     onOpenAbout: () -> Unit,
@@ -250,102 +250,6 @@ fun WidgetStudioScreen(
                 subtitle = stringResource(R.string.widget_quotes_subtitle)
             ) {
                 WidgetVerseSettings(prefs)
-            }
-
-            // Section 2: App & Verse Language
-            StudioSectionCard(
-                title = stringResource(R.string.widget_section_language),
-                subtitle = stringResource(R.string.widget_section_language_subtitle)
-            ) {
-                LanguageChips(prefs.appLanguage, onSelectLanguage, "studio_language")
-            }
-
-            // Section 3: Bible Translation
-            StudioSectionCard(title = stringResource(R.string.widget_section_translation)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BibleTranslation.entries.chunked(2).forEach { rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            rowItems.forEach { translation ->
-                                val selected = prefs.translation == translation
-                                val itemFont = bodySansFontFamily(translation.language)
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .clickable { onSelectTranslation(translation) }
-                                        .testTag("studio_translation_${translation.name.lowercase()}"),
-                                    shape = RoundedCornerShape(20.dp),
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerLowest
-                                    },
-                                    border = BorderStroke(
-                                        width = if (selected) 1.5.dp else 1.dp,
-                                        color = if (selected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                        }
-                                    )
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = translation.code,
-                                                style = MaterialTheme.typography.titleMedium.copy(
-                                                    fontFamily = itemFont
-                                                ),
-                                                color = if (selected) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                }
-                                            )
-                                            if (selected) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Check,
-                                                    contentDescription = stringResource(R.string.cd_selected),
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                            } else {
-                                                Text(
-                                                    text = translation.language.id.uppercase(),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                                )
-                                            }
-                                        }
-                                        Text(
-                                            text = translation.displayName,
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                fontFamily = itemFont
-                                            ),
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
 
             // Section 3: Widget Surface Style
