@@ -1,7 +1,6 @@
 package com.example.widget
 
 import com.example.data.SelahPreferencesRepository
-import kotlinx.coroutines.runBlocking
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -29,16 +28,17 @@ object DailyVerseScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val minutes = runBlocking {
-            SelahPreferencesRepository(context.applicationContext).getSnapshot().rotationMinutes
+        // Без runBlocking: ожидание настроек в главном потоке может подвесить приложение.
+        CoroutineScope(Dispatchers.Default).launch {
+            val minutes = SelahPreferencesRepository(context.applicationContext).getSnapshot().rotationMinutes
+            // Неточный будильник без разрешений: смена может задержаться на несколько минут.
+            alarmManager.setWindow(
+                AlarmManager.RTC,
+                System.currentTimeMillis() + WidgetVerses.millisToNextChange(minutes) + 1000,
+                60_000L,
+                pendingIntent
+            )
         }
-        // Неточный будильник без разрешений: Android может задержать смену на несколько минут.
-        alarmManager.setWindow(
-            AlarmManager.RTC,
-            System.currentTimeMillis() + WidgetVerses.millisToNextChange(minutes) + 1000,
-            60_000L,
-            pendingIntent
-        )
     }
 }
 
