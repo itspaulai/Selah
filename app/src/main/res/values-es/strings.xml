@@ -171,4 +171,12 @@
     <string name="unit_hours">%1$d h</string>
     <string name="unit_minutes">%1$d min</string>
     <string name="widget_exact_alarm">Permitir temporizador exacto</string>
+<string name="battery_prompt_title">Permite que Selah funcione en segundo plano</string>
+<string name="battery_prompt_body">Para que los widgets se actualicen de forma más fiable, permite que Selah funcione sin restricciones de batería. Es opcional. Puedes cambiar esta opción más adelante en los ajustes de widgets.</string>
+<string name="battery_allow_button">Permitir uso sin restricciones</string>
+<string name="battery_later_button">Ahora no</string>
+<string name="battery_status_allowed">La actividad en segundo plano no tiene restricciones</string>
+<string name="battery_status_limited">La optimización de batería está activada</string>
+<string name="battery_status_allowed_body">Android permite que Selah funcione en segundo plano sin optimización de batería.</string>
+<string name="battery_status_limited_body">Android puede retrasar las tareas en segundo plano y las actualizaciones automáticas de los widgets. Permite el uso sin restricciones para mejorar la fiabilidad.</string>
 </resources>
