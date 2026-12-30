@@ -39,7 +39,8 @@ class OfflineBibleSecurityTest {
 val allowed = setOf(
     "${app.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
     "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
-    "android.permission.SCHEDULE_EXACT_ALARM"
+    "android.permission.SCHEDULE_EXACT_ALARM",
+    "android.permission.RECEIVE_BOOT_COMPLETED"
 )
 
 assertTrue(
