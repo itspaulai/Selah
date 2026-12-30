@@ -124,8 +124,6 @@ dependencies {
   // implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
-  // Code Assist не добавляет эту транзитивную зависимость полностью.
-  implementation("androidx.concurrent:concurrent-futures:1.3.0")
   // implementation(libs.androidx.camera.camera2)
   // implementation(libs.androidx.camera.core)
   // implementation(libs.androidx.camera.lifecycle)

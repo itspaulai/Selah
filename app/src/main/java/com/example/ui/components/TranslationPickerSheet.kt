@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.BorderStroke
@@ -57,12 +58,13 @@ fun TranslationPickerSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    val appLocale = appLocaleValues()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-    ) {
+    ) { CompositionLocalProvider(*appLocale) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -192,41 +194,42 @@ fun TranslationPickerSheet(
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
 fun AboutSelahDialog(onDismiss: () -> Unit) {
+    val appLocale = appLocaleValues()
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = {
+        icon = { CompositionLocalProvider(*appLocale) {
             Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = stringResource(R.string.cd_about_selah),
                 tint = MaterialTheme.colorScheme.primary
             )
-        },
-        title = {
+        } },
+        title = { CompositionLocalProvider(*appLocale) {
             Text(
                 text = stringResource(R.string.about_title),
                 style = MaterialTheme.typography.headlineSmall
             )
-        },
-        text = {
+        } },
+        text = { CompositionLocalProvider(*appLocale) {
             Text(
                 text = stringResource(R.string.about_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        },
-        confirmButton = {
+        } },
+        confirmButton = { CompositionLocalProvider(*appLocale) {
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("about_dialog_close_button")
             ) {
                 Text(stringResource(R.string.action_close))
             }
-        },
+        } },
         shape = RoundedCornerShape(28.dp)
     )
 }

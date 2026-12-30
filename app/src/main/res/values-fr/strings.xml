@@ -164,10 +164,11 @@
     <string name="widget_share">Fréquence de ces mots</string>
     <string name="widget_apply">Appliquer</string>
     <string name="widget_rotation">Changer toutes les</string>
-    <string name="widget_rotation_custom">Autre, en minutes (15 ou plus)</string>
+    <string name="widget_rotation_custom">Autre, en minutes (1 ou plus)</string>
     <string name="widget_sync_today">Synchroniser le verset du jour avec le widget</string>
     <string name="verse_for">Verset pour %1$s</string>
     <string name="unit_days">%1$d j</string>
     <string name="unit_hours">%1$d h</string>
     <string name="unit_minutes">%1$d min</string>
+    <string name="widget_exact_alarm">Autoriser le minuteur précis</string>
 </resources>

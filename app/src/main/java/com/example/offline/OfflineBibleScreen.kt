@@ -1,5 +1,6 @@
 package com.example.offline
 
+import com.example.ui.components.appLocaleValues
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1150,12 +1151,13 @@ private fun OfflineBibleOptionsSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    val appLocale = appLocaleValues()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-    ) {
+    ) { CompositionLocalProvider(*appLocale) {
         // Re-provide the host activity's localized Context & Configuration inside the sheet window
         // so in-app language overrides persist inside the modal popup (fixing Bug #3).
         CompositionLocalProvider(
@@ -1336,7 +1338,7 @@ private fun OfflineBibleOptionsSheet(
                 )
             }
         }
-    }
+    } }
 }
 
 @Composable

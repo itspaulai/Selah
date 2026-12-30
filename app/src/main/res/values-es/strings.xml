@@ -164,10 +164,11 @@
     <string name="widget_share">Con qué frecuencia mostrarlas</string>
     <string name="widget_apply">Aplicar</string>
     <string name="widget_rotation">Cambiar cada</string>
-    <string name="widget_rotation_custom">Otro, en minutos (15 o más)</string>
+    <string name="widget_rotation_custom">Otro, en minutos (1 o más)</string>
     <string name="widget_sync_today">Sincronizar el versículo del día con el widget</string>
     <string name="verse_for">Versículo para %1$s</string>
     <string name="unit_days">%1$d d</string>
     <string name="unit_hours">%1$d h</string>
     <string name="unit_minutes">%1$d min</string>
+    <string name="widget_exact_alarm">Permitir temporizador exacto</string>
 </resources>

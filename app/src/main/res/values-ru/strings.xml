@@ -164,10 +164,11 @@
     <string name="widget_share">Как часто их показывать</string>
     <string name="widget_apply">Применить</string>
     <string name="widget_rotation">Менять каждые</string>
-    <string name="widget_rotation_custom">Своё, в минутах (от 15)</string>
+    <string name="widget_rotation_custom">Своё, в минутах (от 1)</string>
     <string name="widget_sync_today">Синхронизировать стих дня с виджетом</string>
     <string name="verse_for">Слово на %1$s</string>
     <string name="unit_days">%1$d дн</string>
     <string name="unit_hours">%1$d ч</string>
     <string name="unit_minutes">%1$d мин</string>
+    <string name="widget_exact_alarm">Разрешить точный таймер</string>
 </resources>

@@ -338,9 +338,7 @@ private fun SelahApp(
                                         }
                                         ok
                                     },
-                                    onSelectLanguage = viewModel::setAppLanguage,
                                     onSelectShape = viewModel::setWidgetShape,
-                                    onSelectTranslation = viewModel::selectTranslation,
                                     onSelectColorStyle = viewModel::setWidgetColorStyle,
                                     onSelectFontStyle = viewModel::setWidgetFontStyle,
                                     onSelectTextScale = viewModel::setWidgetTextScale,

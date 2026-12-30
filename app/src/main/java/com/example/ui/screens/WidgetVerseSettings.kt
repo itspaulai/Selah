@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Switch
@@ -67,13 +73,22 @@ fun WidgetVerseSettings(prefs: SelahPreferences) {
         }
         Text(stringResource(R.string.widget_rotation), style = MaterialTheme.typography.labelLarge)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(15, 30, 60, 180, 360, 720, 1440).forEach { minutes ->
+            listOf(1, 5, 15, 30, 60, 180, 360, 720, 1440).forEach { minutes ->
                 FilterChip(
                     prefs.rotationMinutes == minutes,
                     { viewModel.setRotation(minutes, prefs.syncToday) },
                     { Text(periodLabel(minutes)) }
                 )
             }
+        }
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        if (Build.VERSION.SDK_INT >= 31 && prefs.rotationMinutes < 60 && !alarms.canScheduleExactAlarms()) {
+            TextButton(onClick = {
+                context.startActivity(
+                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }) { Text(stringResource(R.string.widget_exact_alarm)) }
         }
         fun applyCustom() {
             val minutes = custom.toIntOrNull() ?: return

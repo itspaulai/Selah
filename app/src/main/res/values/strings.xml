@@ -164,10 +164,11 @@
     <string name="widget_share">How often to show them</string>
     <string name="widget_apply">Apply</string>
     <string name="widget_rotation">Change every</string>
-    <string name="widget_rotation_custom">Custom, minutes (15 or more)</string>
+    <string name="widget_rotation_custom">Custom, minutes (1 or more)</string>
     <string name="widget_sync_today">Sync verse of the day with widget</string>
     <string name="verse_for">Verse for %1$s</string>
     <string name="unit_days">%1$d d</string>
     <string name="unit_hours">%1$d h</string>
     <string name="unit_minutes">%1$d min</string>
+    <string name="widget_exact_alarm">Allow exact timer</string>
 </resources>

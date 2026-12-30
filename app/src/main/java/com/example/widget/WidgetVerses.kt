@@ -77,9 +77,16 @@ object WidgetVerses {
         Unit
     }
 
-    private fun load(context: Context, translation: BibleTranslation): OfflineBible =
-        OfflineBibleRepository(context.applicationContext)
-            .load(OfflineEdition.entries.first { it.asset == translation.offlineAsset })
+    // Чтобы при смене раз в минуту не разбирать всю Библию заново.
+    private var cachedBible: Pair<String, OfflineBible>? = null
+
+    private fun load(context: Context, translation: BibleTranslation): OfflineBible {
+        val asset = translation.offlineAsset
+        cachedBible?.let { if (it.first == asset) return it.second }
+        return OfflineBibleRepository(context.applicationContext)
+            .load(OfflineEdition.entries.first { it.asset == asset })
+            .also { cachedBible = asset to it }
+    }
 
     private fun build(translation: BibleTranslation, bible: OfflineBible, b: Int, c: Int, v: Int): DailyVerse {
         val book = bible.books[b]

@@ -67,7 +67,7 @@ class SelahPreferencesRepository(private val context: Context) {
             widgetFullBible = prefs[Keys.WIDGET_FULL_BIBLE] ?: false,
             widgetWords = prefs[Keys.WIDGET_WORDS] ?: "",
             widgetWordShare = prefs[Keys.WIDGET_WORD_SHARE] ?: 75,
-            rotationMinutes = (prefs[Keys.WIDGET_ROTATION] ?: 1440).coerceAtLeast(15),
+            rotationMinutes = (prefs[Keys.WIDGET_ROTATION] ?: 1440).coerceAtLeast(1),
             syncToday = prefs[Keys.SYNC_TODAY] ?: false,
             offlineBibleEdition = prefs[Keys.OFFLINE_EDITION],
             offlineFavoriteIds = prefs[Keys.OFFLINE_FAVORITES].orEmpty()
@@ -135,7 +135,7 @@ class SelahPreferencesRepository(private val context: Context) {
 
     suspend fun setRotation(minutes: Int, syncToday: Boolean) {
         context.selahDataStore.edit {
-            it[Keys.WIDGET_ROTATION] = minutes.coerceIn(15, 525_600)
+            it[Keys.WIDGET_ROTATION] = minutes.coerceIn(1, 525_600)
             it[Keys.SYNC_TODAY] = syncToday
         }
     }

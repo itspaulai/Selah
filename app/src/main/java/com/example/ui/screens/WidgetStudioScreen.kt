@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
-import com.example.ui.components.LanguageChips
+import com.example.ui.components.appLocaleValues
+import androidx.compose.runtime.CompositionLocalProvider
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -96,12 +97,10 @@ fun WidgetStudioScreen(
     onSelectPreviewSize: (WidgetSize) -> Unit,
     onRequestPinWidget: (WidgetSize) -> Boolean,
     onSelectShape: (WidgetShape) -> Unit,
-    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectColorStyle: (WidgetColorStyle) -> Unit,
     onSelectFontStyle: (WidgetFontStyle) -> Unit,
     onSelectTextScale: (WidgetTextScale) -> Unit,
     onSelectThemeMode: (AppThemeMode) -> Unit,
-    onSelectTranslation: (BibleTranslation) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
     onOpenReader: (String) -> Unit,
     onOpenAbout: () -> Unit,
@@ -552,27 +551,29 @@ fun WidgetStudioScreen(
     }
 
     if (showManualPinDialog) {
+        val appLocale = appLocaleValues()
         AlertDialog(
             onDismissRequest = { showManualPinDialog = false },
-            title = { Text(stringResource(R.string.widget_pin_manual_title)) },
-            text = { Text(stringResource(R.string.widget_pin_manual_body)) },
-            confirmButton = {
+            title = { CompositionLocalProvider(*appLocale) { Text(stringResource(R.string.widget_pin_manual_title)) } },
+            text = { CompositionLocalProvider(*appLocale) { Text(stringResource(R.string.widget_pin_manual_body)) } },
+            confirmButton = { CompositionLocalProvider(*appLocale) {
                 TextButton(onClick = { showManualPinDialog = false }) {
                     Text(stringResource(R.string.action_close))
                 }
-            },
+            } },
             shape = RoundedCornerShape(28.dp)
         )
     }
 
     if (showShapeGallerySheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val appLocale = appLocaleValues()
         ModalBottomSheet(
             onDismissRequest = { showShapeGallerySheet = false },
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-        ) {
+        ) { CompositionLocalProvider(*appLocale) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -623,7 +624,7 @@ fun WidgetStudioScreen(
                     }
                 }
             }
-        }
+        } }
     }
 }
 
