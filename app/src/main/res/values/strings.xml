@@ -171,4 +171,14 @@
     <string name="unit_hours">%1$d h</string>
     <string name="unit_minutes">%1$d min</string>
     <string name="widget_exact_alarm">Allow exact timer</string>
+
+    <!-- Background battery policy -->
+    <string name="battery_prompt_title">Keep Selah updating in the background</string>
+    <string name="battery_prompt_body">For more reliable widget updates, allow Selah to run without battery optimization. You can change this later in Widget settings. This is optional.</string>
+    <string name="battery_allow_button">Allow unrestricted background use</string>
+    <string name="battery_later_button">Not now</string>
+    <string name="battery_status_allowed">Background activity is unrestricted</string>
+    <string name="battery_status_limited">Battery optimization is enabled</string>
+    <string name="battery_status_allowed_body">Android is allowed to let Selah run in the background without battery optimization.</string>
+    <string name="battery_status_limited_body">Android may delay background work and automatic widget updates. Allow unrestricted use to improve reliability.</string>
 </resources>
